@@ -232,15 +232,18 @@ export function renderKeysPanel(root: HTMLElement): void {
       ),
     );
 
-    // ── Forward reference: the count that becomes the attack ──────────────
+    // Count supports before drawing any conclusion about repetitions.
+    const supportCount = distinctRowSpace(params.k, params.t);
     body.append(
       note(
         'caveat',
-        `Count the rows G could possibly have: each appended row is the sum of ${params.t - 1} of the ` +
+        `Each appended row is the sum of ${params.t - 1} of the ` +
           `${num(params.k)} rows of G0, so there are C(${num(params.k)}, ${params.t - 1}) = ` +
-          `${num(distinctRowSpace(params.k, params.t))} possibilities — against ${num(params.r)} appended rows. `,
-        h('strong', {}, 'There are more rows than there are rows to choose from. '),
-        'Exhibit 5 is nothing but that observation, carried out.',
+          `${num(supportCount)} possible supports. This is an upper bound on distinct row values. ` +
+          `The key has ${num(params.r)} appended rows. `,
+        h('strong', {}, params.r > supportCount
+          ? 'The row count exceeds the support count, so some rows repeat.'
+          : 'The counts alone do not force a repeated row.'),
       ),
       learnerCheck(
         'The permutation hides which positions are information positions. Does it also hide that two ' +

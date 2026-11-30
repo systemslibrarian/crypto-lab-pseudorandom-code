@@ -76,14 +76,18 @@ export function renderRobustPanel(root: HTMLElement): void {
       const arm = result.codeword;
       const limit = result.threshold;
       const bins = histogram(arm.weights, 26);
-      const view = Array.from(bins.counts).map((count, i) => {
+      const firstRejected = Math.ceil(limit);
+      const view = Array.from(bins.counts).flatMap((count, i) => {
         const lo = bins.first + i * bins.binWidth;
         const hi = lo + bins.binWidth - 1;
-        return {
-          label: bins.binWidth === 1 ? num(lo) : `${num(lo)}–${num(hi)}`,
-          count,
-          over: lo >= limit,
-        };
+        if (lo < firstRejected && hi >= firstRejected) {
+          const accepted = arm.weights.filter(weight => weight >= lo && weight < firstRejected).length;
+          return [
+            { label: `${num(lo)}–${num(firstRejected - 1)}`, count: accepted, over: false },
+            { label: `${num(firstRejected)}–${num(hi)}`, count: count - accepted, over: true },
+          ];
+        }
+        return [{ label: lo === hi ? num(lo) : `${num(lo)}–${num(hi)}`, count, over: lo >= firstRejected }];
       });
       const etaPrime = effectiveNoise(params.eta, delta);
 
@@ -115,11 +119,11 @@ export function renderRobustPanel(root: HTMLElement): void {
           histogramView(view, {
             summary:
               `Histogram of syndrome weight over ${num(arm.trials)} codewords: lowest ${num(arm.minWeight)}, ` +
-              `mean ${arm.meanWeight.toFixed(0)}, highest ${num(arm.maxWeight)}, acceptance threshold ` +
-              `${limit.toFixed(0)}. The bulk sits near the mean and a thin tail reaches far to the right.`,
+              `mean ${arm.meanWeight.toFixed(0)}, highest ${num(arm.maxWeight)}, first rejected ` +
+              `integer weight ${firstRejected}. The bin crossing the cutoff is split at that boundary.`,
             axisLow: num(bins.first),
             axisHigh: num(bins.first + bins.counts.length * bins.binWidth - 1),
-            thresholdNote: `at or above the threshold of ${limit.toFixed(0)} — rejected`,
+            thresholdNote: `from weight ${firstRejected} — rejected`,
           }),
           h(
             'p',
@@ -200,7 +204,7 @@ export function renderRobustPanel(root: HTMLElement): void {
       `η′ = ${etaPrime.toFixed(4)}, so each check should fail with probability ` +
       `${unsatisfiedRate(params.t, etaPrime).toFixed(4)} and the mean syndrome weight should be about ` +
       `${mean.toFixed(0)} against a threshold of ${limit.toFixed(1)} — ` +
-      `${mean < limit ? 'below it, so most codewords should still decode' : 'above it, so most codewords should now be rejected'}.`;
+      `${mean < limit ? 'below it' : 'at or above it'}. The mean alone does not give the share that will decode.`;
   }
 
   function paint(state: LabState): void {

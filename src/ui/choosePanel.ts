@@ -54,6 +54,9 @@ export function renderChoosePanel(root: HTMLElement): void {
       const candidate = makeParams({ n: params.n, t, eta: params.eta });
       const pWeak = weakKeyProbability(candidate.k, candidate.r, t);
       const mean = expectedSyndromeWeight(candidate.r, t, candidate.eta);
+      const crossover = mean >= threshold(candidate.r)
+        ? 'Mean meets or exceeds cutoff at δ = 0'
+        : `Mean reaches cutoff near δ ≈ ${maxSubstitutionRate(candidate.r, t, candidate.eta).toFixed(3)}`;
       if (t === params.t) markRow = rows.length;
       rows.push([
         String(t),
@@ -62,7 +65,7 @@ export function renderChoosePanel(root: HTMLElement): void {
         expectedComparisons(candidate.k, candidate.r, t).toFixed(1),
         unsatisfiedRate(t, candidate.eta).toFixed(4),
         mean.toFixed(0),
-        `δ ≤ ${maxSubstitutionRate(candidate.r, t, candidate.eta).toFixed(3)}`,
+        crossover,
       ]);
     }
 
@@ -74,12 +77,12 @@ export function renderChoosePanel(root: HTMLElement): void {
             `acceptance threshold ${limit.toFixed(1)}.`,
           [
             't',
-            'Possible appended rows C(k, t−1)',
+            'Possible row supports C(k, t−1)',
             'P(key is weak)',
             'Expected comparisons',
             'Check failure rate',
             'Mean syndrome weight',
-            'Substitutions it can still take',
+            'Estimated mean cutoff',
           ],
           rows,
           { numeric: [0, 1, 2, 3, 4, 5], markRow, label: 'Weak-key probability against robustness, by t' },
@@ -88,12 +91,10 @@ export function renderChoosePanel(root: HTMLElement): void {
           'p',
           { class: 'card-note', 'data-claim': 'choose-reading' },
           `Read the weak-key column against the last one. The weak-key probability only becomes small once ` +
-            `C(k, t−1) is comfortably larger than r = ${num(params.r)} — and by then each check is failing so ` +
-            `close to half the time that the code can barely take any substitutions at all: the last column ` +
-            `falls from δ ≤ ${maxSubstitutionRate(params.r, 3, params.eta).toFixed(3)} at t = 3 to ` +
-            `δ ≤ ${maxSubstitutionRate(params.r, 8, params.eta).toFixed(3)} at t = 8. That last column is where the ` +
-            `MEAN syndrome weight crosses the threshold, so real acceptance is already well under 100% before ` +
-            `it — exhibit 3's heavy tail is why. The highlighted row is the configuration currently on screen.`,
+            `C(k, t−1) is comfortably larger than r = ${num(params.r)}. The last column concerns the expected ` +
+            `syndrome weight. If the mean already meets or exceeds the strict cutoff before extra substitutions, ` +
+            `the cell says so. An individual trial can differ from the mean, as the histogram in exhibit 3 shows. ` +
+            `The highlighted row is the selected configuration.`,
         ),
       ),
       note(

@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { boot } from './gate';
 
@@ -433,4 +434,37 @@ test.describe('the negative claim', () => {
     await expect(items.nth(5)).toContainText('avoiding repeated rows makes an instance secure');
     await expect(items.nth(6)).toContainText('deployed watermark');
   });
+});
+
+test('classroom labels distinguish possible supports, strict rejection and mean estimates', async ({ page }) => {
+  await boot(page, 'dark');
+  const keys = page.locator('#panel-keys');
+  await expect(keys).toContainText('820 possible supports');
+  await expect(keys).toContainText('The row count exceeds the support count');
+
+  await page.locator('#t-select').selectOption('4');
+  await expect(page.locator('#key-status')).toContainText('Key ready');
+  await expect(keys).toContainText('10,660 possible supports');
+  await expect(keys).toContainText('The counts alone do not force a repeated row.');
+
+  await page.getByRole('tab', { name: 'Encode & detect' }).click();
+  const detect = page.locator('#panel-detect');
+  await detect.locator('details.learner-check summary').click();
+  await detect.getByRole('button', { name: 'Because intentional noise can make checks fail' }).click();
+  await expect(detect.locator('.check-feedback')).toContainText('Correct');
+
+  await page.getByRole('tab', { name: 'Robustness' }).click();
+  await page.locator('#robust-run').click();
+  await expect(page.locator('#panel-robust .hist-legend')).toContainText('from weight 1520 — rejected', { timeout: 20_000 });
+
+  await page.locator('#eta-range').fill('25');
+  await page.locator('#eta-range').dispatchEvent('change');
+  await page.getByRole('tab', { name: 'Choosing t' }).click();
+  await expect(page.locator('#panel-choose table').first().locator('tr.row-mark')).toContainText(
+    'Mean meets or exceeds cutoff at δ = 0',
+  );
+  const result = await new AxeBuilder({ page }).include('#panel-choose').withTags([
+    'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa',
+  ]).analyze();
+  expect(result.violations).toEqual([]);
 });

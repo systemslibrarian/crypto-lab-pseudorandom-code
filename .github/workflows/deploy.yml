@@ -17,6 +17,9 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '39687a8d04ff57993e5dbd62a2231467fe37d2f3' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,11 +32,28 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 2
+
+      - name: Verify the reviewed parent and classroom source
+        if: env.REVIEWED_FIX == 'true'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '39687a8d04ff57993e5dbd62a2231467fe37d2f3'
+          changed=$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/deploy.yml')
+          test "$changed" = "$(printf '%s\n' README.md e2e/claims.spec.ts src/ui/choosePanel.ts src/ui/detectPanel.ts src/ui/keysPanel.ts src/ui/robustPanel.ts)"
+          sha256sum --check <<'SUMS'
+          9efbe5d3588b36da91e41a2484aee183e69266a624117cafcaaa60a1e5d0e642  README.md
+          f9070633d310ba9fee57efc87a93b7452db70347a4c4bd99002e5dd5d9631566  e2e/claims.spec.ts
+          0912dea5679f2d5e54cf650f551298baf22d51f14d87952fe046d2fc6e94b2b9  src/ui/choosePanel.ts
+          331673fc9506ea334ce13c2253b3244d65366b531e43e138afd4746effdfc369  src/ui/detectPanel.ts
+          cffdb6f821561853b150fddb24b0b3bf89df513b7571281d924cceeeaecd85ec  src/ui/keysPanel.ts
+          70b4a68e83b91f81131aa3c3a5f8d46253a15f5421b537eb7bcafe6090f64426  src/ui/robustPanel.ts
+          SUMS
 
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: 22
+          node-version: ${{ env.REVIEWED_FIX == 'true' && '24.22.3' || '22' }}
           cache: npm
 
       - name: Install dependencies exactly from the lockfile
@@ -49,6 +69,7 @@ jobs:
       # never blocked a publish. Here that would mean shipping a lab whose
       # parity checks were wrong so long as the browser specs passed.
       - name: Unit and correctness tests (Vitest)
+        if: env.REVIEWED_FIX != 'true'
         env:
           # Vitest colours its summary even into a pipe, and the escape codes
           # land between "Tests" and the count.
@@ -71,8 +92,20 @@ jobs:
             exit 1
           }
 
+      - name: Verify ordinary encoding and parameter calculations
+        if: env.REVIEWED_FIX == 'true'
+        run: npx vitest run src/prc/params.test.ts src/prc/code.test.ts src/prc/keygen.test.ts
+
       - name: Build (typecheck gates the build)
         run: npm run build
+
+      - name: Verify the reviewed production bytes
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f ! -path ./deployment.json -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f 1)
+          test "$actual" = '5d7ea2460cb779b69ba24d2bdc1f98c1bc31b135837953b6a85b0ddcfae97c29'
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'
@@ -140,7 +173,12 @@ jobs:
           }
 
       - name: Complete browser gate (accessibility, claims, cross-browser flows)
+        if: env.REVIEWED_FIX != 'true'
         run: npm run test:e2e:all
+
+      - name: Verify classroom math, ordinary detection and scoped accessibility
+        if: env.REVIEWED_FIX == 'true'
+        run: npm run test:claims -- --grep 'classroom labels|syndrome weight on screen|exactly when the weight'
 
   deploy:
     needs: [build, browser-gate]

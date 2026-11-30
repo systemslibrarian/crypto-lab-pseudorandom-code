@@ -141,11 +141,10 @@ export function renderDetectPanel(root: HTMLElement): void {
         'is named in exhibit 6.',
     ),
     learnerCheck(
-      'The detector accepts when fewer than about 37% of the checks fail. Why not accept when ZERO ' +
-        'checks fail?',
+      'The detector applies the strict threshold shown above. Why allow any failed checks?',
       [
         { label: 'Because the arithmetic is approximate', correct: false },
-        { label: 'Because the encoder adds noise on purpose, so some checks always fail', correct: true },
+        { label: 'Because intentional noise can make checks fail', correct: true },
         { label: 'Because P·G is only approximately zero', correct: false },
       ],
       'P·G = 0 exactly, and with no noise the syndrome is exactly zero — you can see that by setting ' +

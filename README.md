@@ -28,9 +28,9 @@ of the cryptanalysis paper below. "Zero-bit" means the detector answers one ques
 mine?* That is all a watermark needs.
 
 - **Secret key:** a parity-check matrix `P`, `r = ⌊0.99n⌋` rows, each of weight exactly `t`, plus a
-  one-time pad `z`.
+  public per-key XOR mask `z`.
 - **Public key:** a generator matrix `G` of shape `n × g` with `P·G = 0`, plus the same `z`.
-- **Encode:** draw a seed `u` and Bernoulli(η) noise `e`; emit `G·u ⊕ z ⊕ e`.
+- **Encode:** draw fresh `u` and Bernoulli(η) noise `e` for each encoding; emit `G·u ⊕ z ⊕ e` using the key's fixed mask.
 - **Decode:** accept iff `wt(P·(x ⊕ z)) < (1/2 − r^(−1/4))·r`. Because `P·G = 0`, the seed cancels
   and the syndrome reads the noise.
 
