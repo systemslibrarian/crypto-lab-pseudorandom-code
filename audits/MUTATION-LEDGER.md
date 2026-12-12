@@ -4,7 +4,7 @@
      line below was written by the run that produced it, which is the whole
      point of §4.1c. Re-run with `npm run mutation`. -->
 
-Run 2026-11-17. Unmutated bundle `f28eb473c7488f65`; after restoring, `f28eb473c7488f65` — identical.
+Run 2026-12-12. Unmutated bundle `fa45480a78a4fb04`; after restoring, `fa45480a78a4fb04` — identical.
 
 A kill requires all four rules: the owning command passed unmutated in this same run; the patch
 changed the file (its anchor occurring exactly once); the built bundle hash moved, and the browser
@@ -13,17 +13,35 @@ that does not compile is DOES NOT BUILD and is never a kill.
 
 | # | Mutation | Judged by | Outcome | Observed |
 |---|---|---|---|---|
-| 1 | s_i is sampled with weight t instead of t - 1 | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 59 of 151 tests failed; first: yields once per chunk and returns the result at the end |
-| 2 | the unit entry of P's row is omitted, so P G != 0 | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 62 of 151 tests failed; first: P (G u + z + 0 + z) = P G u = 0 |
-| 3 | the permutation is applied to G's rows but not to P's columns | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 60 of 151 tests failed; first: ten codewords at (4096, t = 3, eta = 0.05) are unremarkable to both [slow] |
-| 4 | the pad z is left out of decoding | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 14 of 151 tests failed; first: the generated key really decodes its own codewords, which is what the invariant buys |
-| 5 | the acceptance threshold uses r^(-1/2) instead of r^(-1/4) | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 11 of 151 tests failed; first: n = 4096: r = 4055 gives 1519.3 |
-| 6 | the distinguisher reads the secret key | claims suite | **KILLED** | claims suite failed: 13 failed; first: 1 [claims] › e2e/claims.spec.ts:172:3 › displayed claims › "accepted" appears exactly when the weight is below the threshold on screen (1.3s) |
-| 7 | the distinguisher's verdict is set when comparisons exist, not from the agreement | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 3 of 151 tests failed; first: flags at least 99% of 300 codewords and at most 1% of 300 random strings [slow] |
-| 8 | the weak-key probability is computed with N = C(k, t) | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 13 of 151 tests failed; first: at (4096, t = 3) there are 820 possible appended rows against 4055 of them |
-| 9 | acceptance uses <= on a syndrome weight over only the first half of the checks | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 8 of 151 tests failed; first: the pad is what stops the all-zero STRING decoding as a codeword |
-| 10 | the muted text token is degraded below 4.5:1 | accessibility gate | **KILLED** | accessibility gate failed: 2 failed; first: 2 [a11y] › e2e/a11y.spec.ts:50:3 › no WCAG A/AA violations in dark theme at 380px (1.5s) |
-| 11 | the negative-claim sentence is deleted from the page | claims suite | **KILLED** | claims suite failed: 5 failed; first: 9 [claims] › e2e/claims.spec.ts:304:3 › displayed claims › the no-op guard: re-selecting the same value keeps a fresh result (1.1s) |
+| 1 | s_i is sampled with weight t instead of t - 1 | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 59 of 164 tests failed; first: ten codewords at (4096, t = 3, eta = 0.05) are unremarkable to both [slow] |
+| 2 | the unit entry of P's row is omitted, so P G != 0 | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 62 of 164 tests failed; first: accepts at least 97% of 300 codewords and 0 of 300 random strings [slow] |
+| 3 | the permutation is applied to G's rows but not to P's columns | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 60 of 164 tests failed; first: a freshly generated key passes, and the check really walked all r rows |
+| 4 | the pad z is left out of decoding | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 14 of 164 tests failed; first: the generated key really decodes its own codewords, which is what the invariant buys |
+| 5 | the acceptance threshold uses r^(-1/2) instead of r^(-1/4) | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 11 of 164 tests failed; first: n = 4096: r = 4055 gives 1519.3 |
+| 6 | the distinguisher reads the secret key | claims suite | **KILLED** | claims suite failed: 4 failed; first: 3 [claims] › e2e/claims.spec.ts:203:3 › displayed claims › the comparison count shown is the one grouping the rendered G gives (467ms) |
+| 7 | the distinguisher's verdict is set when comparisons exist, not from the agreement | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 3 of 164 tests failed; first: flags at least 99% of 300 codewords and at most 1% of 300 random strings [slow] |
+| 8 | the weak-key probability is computed with N = C(k, t) | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 13 of 164 tests failed; first: at (4096, t = 3) there are 820 possible appended rows against 4055 of them |
+| 9 | acceptance uses <= on a syndrome weight over only the first half of the checks | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 8 of 164 tests failed; first: the pad is what stops the all-zero STRING decoding as a codeword |
+| 10 | the muted text token is degraded below 4.5:1 | accessibility gate | **KILLED** | accessibility gate failed: 2 failed; first: 1 [a11y] › e2e/a11y.spec.ts:40:3 › no WCAG A/AA violations in dark theme (966ms) |
+| 11 | the negative-claim sentence is deleted from the page | claims suite | **KILLED** | claims suite failed: 1 failed; first: 11 [claims] › e2e/claims.spec.ts:358:3 › the negative claim › every check reports success and the public key tells the strings apart anyway (5.3s) |
+| 12 | the Challenge accepts an unknown key mode | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: rejects unknown modes and hidden worlds before exposing a view |
+| 13 | the Challenge accepts a hidden world outside one bit | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: rejects unknown modes and hidden worlds before exposing a view |
+| 14 | normal-key generation stops rejecting repeated public rows | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: rejects a sampled row collision before constructing a normal key |
+| 15 | the repeated row is injected into normal mode instead of weak mode | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 3 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
+| 16 | weak mode copies a row onto itself | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
+| 17 | the codeword and uniform world constructors are swapped | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
+| 18 | the public mask is omitted from the codeword world | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
+| 19 | Bernoulli noise fires on nineteen outcomes instead of one | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
+| 20 | the uniform world becomes the all-zero string | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
+| 21 | the codeword drops half of the public generator product | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
+| 22 | the default hidden-world sampler is forced to zero | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: samples the default hidden world as one fair bit from randomBelow(2) |
+| 23 | the exact integer return-type guard is disabled | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: validates query budget and return type fail-closed |
+| 24 | challenge accepts a non-None oracle argument | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 10 tests failed; first: validates query budget and return type fail-closed |
+| 25 | a second challenge query is accepted | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: validates query budget and return type fail-closed |
+| 26 | oracle failure is no longer sticky | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 10 tests failed; first: validates query budget and return type fail-closed |
+| 27 | a closed oracle remains callable | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: keeps oracle failure sticky and closes the capability after finish |
+| 28 | the Challenge win condition is inverted | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 10 tests failed; first: samples the default hidden world as one fair bit from randomBelow(2) |
+| 29 | the rendered correct/incorrect title is inverted | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 10 tests failed; first: samples the default hidden world as one fair bit from randomBelow(2) |
 
 ## Why each mutation is in the ledger
 
@@ -73,6 +91,78 @@ that does not compile is DOES NOT BUILD and is never a kill.
 **11. the negative-claim sentence is deleted from the page** — §4.1d: delete the negative-claim text and assertion 3 must fail. A negative-claim test that survives its own text being removed is decorative.
 
 - `src/ui/weakPanel.ts`
+
+**12. the Challenge accepts an unknown key mode** — An unrecognized mode must not silently become the normal-key control.
+
+- `src/challenge/prc-game.ts`
+
+**13. the Challenge accepts a hidden world outside one bit** — The fair two-world game is undefined if its hidden value is not exactly 0 or 1.
+
+- `src/challenge/prc-game.ts`
+
+**14. normal-key generation stops rejecting repeated public rows** — A repeated row in the negative control would give the named attack the same signal as weak mode.
+
+- `src/challenge/prc-game.ts`
+
+**15. the repeated row is injected into normal mode instead of weak mode** — This reverses the condition that separates the attack arm from its negative control.
+
+- `src/challenge/prc-game.ts`
+
+**16. weak mode copies a row onto itself** — Choosing the same index twice leaves no public repeated pair and silently removes the attack signal.
+
+- `src/challenge/prc-game.ts`
+
+**17. the codeword and uniform world constructors are swapped** — The checker bit and the generated sample must name the same world.
+
+- `src/challenge/prc-game.ts`
+
+**18. the public mask is omitted from the codeword world** — The returned mask and sample must obey the declared public masked-codeword construction.
+
+- `src/challenge/prc-game.ts`
+
+**19. Bernoulli noise fires on nineteen outcomes instead of one** — Inverting the one-in-twenty condition changes eta from 0.05 to 0.95 and invalidates the exact prediction.
+
+- `src/challenge/prc-game.ts`
+
+**20. the uniform world becomes the all-zero string** — A deterministic control sample would let a wrong distinguisher win for a non-cryptographic reason.
+
+- `src/challenge/prc-game.ts`
+
+**21. the codeword drops half of the public generator product** — Both 32-bit halves of each public 64-bit row contribute to the declared linear codeword.
+
+- `src/challenge/prc-game.ts`
+
+**22. the default hidden-world sampler is forced to zero** — A constant hidden bit destroys the fair-prior baseline and lets a constant answer win every trial.
+
+- `src/challenge/prc-game.ts`
+
+**23. the exact integer return-type guard is disabled** — Booleans and other Python values must not be coerced into valid world guesses.
+
+- `src/challenge/prc-game.ts`
+
+**24. challenge accepts a non-None oracle argument** — The one concrete Python oracle signature is part of the fail-closed game contract.
+
+- `src/challenge/prc-game.ts`
+
+**25. a second challenge query is accepted** — More than one immutable view changes the declared query budget and can change an attack result.
+
+- `src/challenge/prc-game.ts`
+
+**26. oracle failure is no longer sticky** — A student must not recover from an invalid call and continue the same trial with a valid query.
+
+- `src/challenge/prc-game.ts`
+
+**27. a closed oracle remains callable** — No capability may be reused after the immutable trial has been scored.
+
+- `src/challenge/prc-game.ts`
+
+**28. the Challenge win condition is inverted** — This is the checker condition whose silent reversal would award a wrong world guess.
+
+- `src/challenge/prc-game.ts`
+
+**29. the rendered correct/incorrect title is inverted** — The visible verdict must agree with the checker rather than praising a losing guess.
+
+- `src/challenge/prc-game.ts`
 
 ---
 

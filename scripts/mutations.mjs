@@ -320,7 +320,7 @@ export const MUTATIONS = [
     patches: [{
       file: 'src/challenge/prc-game.ts',
       anchor: 'const second = rawSecond >= first ? rawSecond + 1 : rawSecond;',
-      replace: 'const second = first;',
+      replace: 'const second = first + rawSecond * 0;',
     }],
   },
   {
@@ -380,7 +380,7 @@ export const MUTATIONS = [
     patches: [{
       file: 'src/challenge/prc-game.ts',
       anchor: 'const encoded = parity32(words[2 * index]! & seedLeft) ^ parity32(words[2 * index + 1]! & seedRight);',
-      replace: 'const encoded = parity32(words[2 * index]! & seedLeft);',
+      replace: 'const encoded = parity32(words[2 * index]! & seedLeft) ^ (seedRight & 0);',
     }],
   },
   {
