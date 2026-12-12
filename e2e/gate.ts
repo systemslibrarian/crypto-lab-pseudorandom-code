@@ -273,7 +273,9 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
   // interaction waits on a worker that is doing real arithmetic.
   page.setDefaultTimeout(30_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  // The document pins its only supported theme before first paint. Do not use
+  // addInitScript for localStorage here: Playwright also injects it into the
+  // opaque-origin Python sandbox, where storage is intentionally unavailable.
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -292,7 +294,7 @@ export async function boot(page: Page, theme: 'dark'): Promise<void> {
 
   // ── The page really rendered ────────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
-  await expect(page.locator('.tab-btn')).toHaveCount(6);
+  await expect(page.locator('.tab-btn')).toHaveCount(7);
 
   // The shared skip link points at an id that exists. axe's skip-link rule is
   // best-practice, not WCAG-tagged, so `withTags` never runs it — a skip link
@@ -945,4 +947,21 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await page.getByRole('tab', { name: /Choosing t/ }).focus();
   await scanAt('the active tab focused');
+
+  // ── Challenge: real Python completion and fail-closed error ─────────────
+  // The shared shell itself is fleet-tested once; this drive proves that this
+  // lab's contract and oracle stay accessible at both gate viewports.
+  await openTab(page, /Challenge/, '#challenge');
+  await page.locator('#student-code').fill(
+    'def adversary(oracle) -> int:\n    oracle.challenge(None)\n    return 0\n',
+  );
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 180_000 });
+  await scanAt('Challenge: Python experiment complete');
+
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return 2\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+  await scanAt('Challenge: wrong return type fails closed');
 }

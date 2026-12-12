@@ -42,6 +42,12 @@ possibilities for 4,055 rows, so rows repeat by pigeonhole before any birthday a
 and two positions carrying the same row of `G` agree in a codeword with probability
 `1/2 + (1−2η)²/2` instead of `1/2`. Anyone holding the public key can find them by hashing and count.
 
+The **Challenge** turns that signal into a student-written Python experiment. Its weak-key arm gives
+each trial a fresh public generator conditioned to contain one repeated row; the worked equality
+classifier has exact success 0.7025 at `eta = 0.05`. Its no-repeat arm is the named negative control,
+where the same program falls back to the fair-bit baseline of 0.5. Python runs in a terminable Worker,
+and the downloadable kit independently mirrors the browser oracle and game.
+
 **Sizes run here:** `n ∈ {4096, 8192}`, `t ∈ {3…8}`, `g = 64`, `η ∈ [0, 0.25]`. One attack is built:
 Attack-II. **Not production crypto — a teaching demo at toy sizes.** The parameters are chosen so a
 key generates and three hundred trials run inside a browser tab, not so anything here is secure.
@@ -72,6 +78,8 @@ key generates and three hundred trials run inside a browser tab, not so anything
 6. **Choosing t.** The weak-key probability computed live from the formula for every `t`, beside the
    robustness each `t` can still afford — and then a clearly marked list of what this lab does not
    show.
+7. **Challenge.** Write `adversary(oracle) -> int` in Python, measure the repeated-row attack on a
+   fresh conditioned key per trial, and compare it with the no-repeat control.
 
 ---
 
@@ -151,10 +159,11 @@ page.
 
 The 2025 cryptanalysis is the reason this lab exists in the shape it does. Its abstract reports that
 its three attacks undermine LDPC-PRC's claimed security guarantees **across all practically feasible
-parameter regimes**, with watermark detection at a cost of about `2²²` operations in one of its
-examples, and that weak keys appear with nearly 100% probability at `t = 3` and `t = 4` for the
-language-model parameters it studies. It implements its attacks against DeepSeek and Stable Diffusion
-and proposes three defences, including a revised key generation function.
+parameter regimes that it analyzes for this LDPC-PRC family**, with watermark detection at a cost of
+about `2²²` operations in one of its examples, and that weak keys appear with nearly 100% probability
+at `t = 3` and `t = 4` for the language-model parameters it studies. It implements its attacks
+against DeepSeek and Stable Diffusion and proposes three defences, including a revised key generation
+function. That scope is the paper's concrete claim, not a claim about every possible PRC construction.
 
 **Nothing on this page was measured against a shipped product, and neither paper is cited here for
 one.** This lab builds the construction and Attack-II at browser sizes; the model experiments, the
@@ -180,9 +189,35 @@ npm run test:e2e:all   # everything above plus the cross-browser flows
 npm run mutation       # replay the mutation ledger (see below)
 ```
 
-No backend and no runtime dependencies. The cryptography is hand-rolled over typed arrays because
-the inspectable internals *are* the subject; key material is generated per session in memory and is
-never persisted or transmitted.
+Run the same Challenge away from the browser with Python 3.11+ and no third-party Python packages:
+
+```bash
+python python/run_game.py python/solutions/repeated_row.py --mode weak-key --trials 1000
+python python/run_game.py python/solutions/normal_baseline.py --mode normal-key --trials 1000
+python -m unittest discover -s python/tests
+```
+
+There is no backend. The page self-hosts its pinned Pyodide runtime under the lab's Vite base and
+loads it only on the first Challenge Run. The exhibit cryptography is hand-rolled over typed arrays
+because the inspectable internals *are* the subject; key material is generated per session in memory
+and is never persisted or transmitted.
+
+---
+
+## Primary Sources
+
+- **Construction and keys:** Miranda Christ and Sam Gunn, “Pseudorandom Error-Correcting Codes,”
+  *Advances in Cryptology – CRYPTO 2024*, Lecture Notes in Computer Science, 2024, pp. 325–347,
+  [doi:10.1007/978-3-031-68391-6_10](https://doi.org/10.1007/978-3-031-68391-6_10). Library ID CL8325.
+- **Public-key distinguisher:** Tianrui Wang, Anyu Wang, Tianshuo Cong, Delong Ran, Jinyuan Liu and
+  Xiaoyun Wang, “Cryptanalysis of LDPC-Based Pseudorandom Error-Correcting Codes,” IACR Cryptology
+  ePrint Archive, Report 2025/2283, 2025. [Official ePrint; no verified paper DOI](https://eprint.iacr.org/2025/2283).
+  Library ID CL5114.
+- **Statistical-test scope:** L E Bassham III, A L Rukhin, J Soto, J R Nechvatal, M E Smid,
+  E B Barker, S D Leigh, M Levenson, M Vangel, D L Banks, N A Heckert, J F Dray and S Vo,
+  “A statistical test suite for random and pseudorandom number generators for cryptographic
+  applications,” NIST Special Publication 800-22 Revision 1a, 2010,
+  [doi:10.6028/NIST.SP.800-22r1a](https://doi.org/10.6028/NIST.SP.800-22r1a). Library ID REF001.
 
 ---
 
@@ -208,10 +243,10 @@ never persisted or transmitted.
 
 ## Build & Verify
 
-**151 unit tests** (Vitest, `npm test`) across nine suites, plus **13 claims tests**, **2 axe gate
-tests** and **5 functional flows in four browser engines** (Playwright). Every one of them runs real
-computation — there are no fixtures and no recorded answers anywhere in this repo, because at these
-sizes there is no reason for any.
+**162 unit tests** (Vitest, `npm test`) across eleven suites, plus **14 claims tests**, **2 axe gate
+tests**, **7 Challenge/reading browser tests**, and **5 functional flows in four browser engines**
+(Playwright). The two Challenge fixture records are deterministic cross-language oracle checks;
+all reported experiment outcomes still come from fresh runs.
 
 | Suite | Tests | What it holds |
 |---|---|---|
@@ -224,6 +259,8 @@ sizes there is no reason for any.
 | `src/prc/trials.test.ts` | 9 | that the runner yields, so a cancel can land; histogram binning |
 | `src/prc/rates.test.ts` | 9 | **Check D** — acceptance, mean syndrome weight and the heavy tail, over 300 trials each |
 | `src/prc/invariants.test.ts` | 7 | **Invariant 1** — `P·G = 0` checked against keys that really are broken, and the worker round-trip |
+| `src/challenge/prc-game.test.ts` | 8 | the Challenge oracle schema, conditioned key modes, freshness, fail-closed query and result contract, checker, and shared browser/Python fixtures |
+| `src/reading.test.ts` | 3 | pinned DOI/official-source records, real exhibit identifiers, and shared Further reading rendering |
 
 **The formula table, asserted to four decimal places** (`src/prc/params.test.ts`). Every value was
 computed independently of this implementation before it existed, and the tests carry the literals

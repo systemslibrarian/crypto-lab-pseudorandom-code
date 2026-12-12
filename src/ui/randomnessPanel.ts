@@ -45,7 +45,7 @@ export function renderRandomnessPanel(root: HTMLElement): void {
         'switches between ones and zeros at the rate a random string would — a string can be perfectly ' +
         'balanced and still be a block of zeros followed by a block of ones, which the first test cannot ' +
         'see at all. (NIST SP 800-22 Rev 1a, sections 2.1 and 2.3.)',
-      'For each applicable test, a p-value below 0.01 flags an unusual result under the uniform-bit model. A larger value means this test did not flag the sample.',
+      'For each applicable test, a p-value below 0.01 flags an unusual result under the uniform-bit model. A larger value means this test did not flag the sample. NIST describes statistical testing as a first step, not a substitute for cryptanalysis: passing these two tests cannot certify a cryptographic pseudorandomness claim.',
     ),
     h(
       'div',

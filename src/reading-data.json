@@ -1,0 +1,48 @@
+{
+  "papers": {
+    "prc": {
+      "doi": "10.1007/978-3-031-68391-6_10",
+      "cite": "Miranda Christ and Sam Gunn, “Pseudorandom Error-Correcting Codes,” Lecture Notes in Computer Science, 2024, pp. 325–347",
+      "short": "Christ and Gunn (2024)",
+      "library": "CL8325",
+      "checkedUtc": "2026-12-12"
+    },
+    "attack": {
+      "url": "https://eprint.iacr.org/2025/2283",
+      "cite": "Tianrui Wang, Anyu Wang, Tianshuo Cong, Delong Ran, Jinyuan Liu and Xiaoyun Wang, “Cryptanalysis of LDPC-Based Pseudorandom Error-Correcting Codes,” IACR Cryptology ePrint Archive, Report 2025/2283, 2025",
+      "short": "Wang et al. (2025)",
+      "library": "CL5114",
+      "checkedUtc": "2026-12-12",
+      "noDoi": true
+    },
+    "nist": {
+      "doi": "10.6028/NIST.SP.800-22r1a",
+      "cite": "L E Bassham III, A L Rukhin, J Soto, J R Nechvatal, M E Smid, E B Barker, S D Leigh, M Levenson, M Vangel, D L Banks, N A Heckert, J F Dray and S Vo, “A statistical test suite for random and pseudorandom number generators for cryptographic applications,” NIST Special Publication 800-22 Revision 1a, 2010",
+      "short": "NIST SP 800-22 Rev. 1a (2010)",
+      "library": "REF001",
+      "checkedUtc": "2026-12-12"
+    }
+  },
+  "exhibits": {
+    "construction": [
+      { "paper": "prc", "why": "Construction 2 and the security definitions explain the zero-bit public-key PRC and its watermarking application." }
+    ],
+    "attack": [
+      { "paper": "attack", "why": "Attack II derives the repeated-row distinguisher and reports its concrete parameter scope; this official ePrint has no verified paper DOI." },
+      { "paper": "prc", "why": "Compare the concrete weak-key experiment with the construction's asymptotic security setting rather than treating them as the same claim." }
+    ],
+    "randomness": [
+      { "paper": "nist", "why": "Section 2.3 and the abstract frame statistical tests as first-step diagnostics, not proofs of cryptographic pseudorandomness." }
+    ],
+    "challenge": [
+      { "paper": "attack", "why": "Attack II supplies the repeated-row parity test used by the worked Python distinguisher." },
+      { "paper": "prc", "why": "The construction supplies the codeword and uniform-string worlds that the Challenge compares." }
+    ]
+  },
+  "labels": {
+    "construction": "Construction and keys",
+    "attack": "Public-key distinguisher",
+    "randomness": "Statistical-test scope",
+    "challenge": "Challenge"
+  }
+}

@@ -162,7 +162,8 @@ export function renderWeakPanel(root: HTMLElement): void {
       'Attack-II is one of three in the 2025 paper, and the other two do not depend on repeated rows at ' +
         'all: Attack-I recovers part of P from G by a meet-in-the-middle search over low-weight checks, ' +
         'and Attack-III attacks robustness rather than undetectability. The paper reports its attacks ' +
-        'undermining the claimed guarantees across practically feasible parameter ranges — with watermark ' +
+        'undermining the claimed guarantees across the practically feasible parameter ranges it analyzes ' +
+        'for this LDPC-PRC family — with watermark ' +
         'detection at about 2²² operations in one of its examples. Neither of those attacks is built here, ' +
         'so this page cannot show you either one.',
     ),

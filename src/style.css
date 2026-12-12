@@ -82,6 +82,50 @@ body {
 .cl-hero-sub { color: var(--accent-text); }
 .cl-hero-desc code { background: var(--surface-2); padding: 0.05em 0.35em; border-radius: 5px; }
 
+.challenge-callout {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--control-border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.challenge-callout a {
+  display: block;
+  padding: .8rem 1rem;
+  color: var(--text);
+  font: 700 .88rem/1.5 var(--mono);
+}
+
+.challenge-host.student-workspace {
+  --bg-raised: var(--surface);
+  --surface-3: var(--surface-2);
+  --border-strong: var(--control-border);
+  --text-muted: var(--text-dim);
+  --accent-hover: var(--accent-text);
+  --neutral: var(--text-dim);
+  --neutral-bg: var(--surface-2);
+  --warning: var(--alarm);
+  --warning-bg: color-mix(in oklab, var(--alarm) 12%, var(--surface));
+  --alarm: var(--bad);
+  --alarm-bg: color-mix(in oklab, var(--bad) 15%, var(--surface));
+  --alarm-ink: var(--text);
+  --ok-bg: color-mix(in oklab, var(--ok) 16%, var(--surface));
+  --ok-ink: var(--text);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+#lecture-reading {
+  padding: 1.5rem 0 .5rem;
+}
+#lecture-reading h2 { margin-bottom: .5rem; }
+#lecture-reading > p { color: var(--text-dim); }
+.reading-list { display: grid; gap: 1rem; padding-left: 1.4rem; }
+.reading-list li { padding-left: .25rem; }
+.reading-refs { color: var(--accent-text); font-weight: 700; }
+.reading-why { margin: .35rem 0 0; color: var(--text-dim); }
+
 /* ---------- the key bar: one key, shared by every exhibit ---------- */
 .key-bar {
   display: grid;

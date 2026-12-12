@@ -334,8 +334,8 @@ test.describe('displayed claims', () => {
         .map((el) => `${el.tagName.toLowerCase()}#${el.id}`),
     );
     expect(painting, 'elements marked [hidden] that still paint').toEqual([]);
-    // And the attribute is really on the five panels that ship closed.
-    await expect(page.locator('main section[hidden]')).toHaveCount(5);
+    // And the attribute is really on the six panels that ship closed.
+    await expect(page.locator('main section[hidden]')).toHaveCount(6);
   });
 });
 

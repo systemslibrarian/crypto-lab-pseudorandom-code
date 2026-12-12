@@ -1,3 +1,4 @@
+import 'crypto-lab-hidden-bit/experiments/style.css';
 import './style.css';
 import { renderChoosePanel } from './ui/choosePanel.js';
 import { renderDetectPanel } from './ui/detectPanel.js';
@@ -8,8 +9,10 @@ import { renderRobustPanel } from './ui/robustPanel.js';
 import { renderWeakPanel } from './ui/weakPanel.js';
 import { store } from './ui/store.js';
 import { publishKey } from './ui/testHook.js';
+import { readingSectionMarkup } from './reading.js';
+import { mountPrcChallenge } from './student-challenge.js';
 
-type PanelKey = 'keys' | 'detect' | 'robust' | 'randomness' | 'weak' | 'choose';
+type PanelKey = 'keys' | 'detect' | 'robust' | 'randomness' | 'weak' | 'choose' | 'challenge';
 
 const renderers: Record<PanelKey, (root: HTMLElement) => void> = {
   keys: renderKeysPanel,
@@ -18,12 +21,13 @@ const renderers: Record<PanelKey, (root: HTMLElement) => void> = {
   randomness: renderRandomnessPanel,
   weak: renderWeakPanel,
   choose: renderChoosePanel,
+  challenge: mountPrcChallenge,
 };
 
 const rendered = new Set<PanelKey>();
 
 function panelEl(key: PanelKey): HTMLElement {
-  return document.getElementById(`panel-${key}`) as HTMLElement;
+  return document.getElementById(key === 'challenge' ? 'challenge' : `panel-${key}`) as HTMLElement;
 }
 
 function ensureRendered(key: PanelKey): void {
@@ -72,6 +76,24 @@ store.subscribe((state) => {
 renderKeyBar(document.getElementById('key-bar') as HTMLElement);
 wireTabs();
 selectTab('keys');
+
+const reading = document.getElementById('lecture-reading');
+if (reading) {
+  const fragment = new DOMParser().parseFromString(`<body>${readingSectionMarkup()}</body>`, 'text/html');
+  reading.replaceChildren(...Array.from(fragment.body.childNodes));
+}
+
+function activateLinkedPanel(): void {
+  const alias = location.hash === '#student-adversary' || location.hash === '#attack-challenge';
+  const sharedProgram = location.hash.startsWith('#share=');
+  if (!alias && !sharedProgram && location.hash !== '#challenge') return;
+  selectTab('challenge');
+  if (alias) history.replaceState(null, '', '#challenge');
+  requestAnimationFrame(() => panelEl('challenge').scrollIntoView({ block: 'start' }));
+}
+
+activateLinkedPanel();
+window.addEventListener('hashchange', activateLinkedPanel);
 
 // The first key. Everything on the page waits on this one promise: the exhibits
 // render a "generating" state until it lands, and a failure renders the reason
