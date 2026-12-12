@@ -60,6 +60,18 @@ describe('Pseudorandom Code Challenge contract', () => {
     expect(repeatedPair((await view('normal-key', 0)).G)).toBeNull();
   });
 
+  it('rejects a sampled row collision before constructing a normal key', async () => {
+    const prefix = [1, 2, 1, 2];
+    let next = 3;
+    const game = createPrcChallenge('normal-key', {
+      randomBit: () => 0,
+      randomBelow: deterministicBelow(),
+      randomWord: () => prefix.shift() ?? next++,
+    });
+    const sample = await game.oracles.challenge(null) as unknown as { G: string[] };
+    expect(repeatedPair(sample.G)).toBeNull();
+  });
+
   it('returns only copied public material with the declared widths', async () => {
     const sample = await view('weak-key', 0);
     expect(Object.keys(sample).sort()).toEqual(['G', 'eta', 'mode', 'sample', 'z']);
@@ -104,6 +116,19 @@ describe('Pseudorandom Code Challenge contract', () => {
     await closed.oracles.challenge(null);
     closed.finish(0);
     await expect(closed.oracles.challenge(null)).rejects.toThrow(/already closed/);
+  });
+
+  it('samples the default hidden world as one fair bit from randomBelow(2)', () => {
+    const bounds: number[] = [];
+    const game = createPrcChallenge('normal-key', {
+      randomBelow: (upper) => {
+        bounds.push(upper);
+        return bounds.length === 1 ? 1 : 0;
+      },
+      randomWord: deterministicWord(),
+    });
+    expect(bounds[0]).toBe(2);
+    expect(game.finish(1)).toMatchObject({ won: true, title: 'Correct sample world' });
   });
 
   it('checker and rendered title agree for correct and incorrect answers', async () => {

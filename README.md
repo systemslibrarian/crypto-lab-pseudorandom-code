@@ -243,7 +243,7 @@ and is never persisted or transmitted.
 
 ## Build & Verify
 
-**162 unit tests** (Vitest, `npm test`) across eleven suites, plus **14 claims tests**, **2 axe gate
+**164 unit tests** (Vitest, `npm test`) across eleven suites, plus **14 claims tests**, **2 axe gate
 tests**, **7 Challenge/reading browser tests**, and **5 functional flows in four browser engines**
 (Playwright). The two Challenge fixture records are deterministic cross-language oracle checks;
 all reported experiment outcomes still come from fresh runs.
@@ -259,7 +259,7 @@ all reported experiment outcomes still come from fresh runs.
 | `src/prc/trials.test.ts` | 9 | that the runner yields, so a cancel can land; histogram binning |
 | `src/prc/rates.test.ts` | 9 | **Check D** — acceptance, mean syndrome weight and the heavy tail, over 300 trials each |
 | `src/prc/invariants.test.ts` | 7 | **Invariant 1** — `P·G = 0` checked against keys that really are broken, and the worker round-trip |
-| `src/challenge/prc-game.test.ts` | 8 | the Challenge oracle schema, conditioned key modes, freshness, fail-closed query and result contract, checker, and shared browser/Python fixtures |
+| `src/challenge/prc-game.test.ts` | 10 | the Challenge oracle schema, conditioned key modes, freshness, fail-closed query and result contract, checker, and shared browser/Python fixtures |
 | `src/reading.test.ts` | 3 | pinned DOI/official-source records, real exhibit identifiers, and shared Further reading rendering |
 
 **The formula table, asserted to four decimal places** (`src/prc/params.test.ts`). Every value was
