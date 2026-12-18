@@ -107,10 +107,9 @@ export function renderRobustPanel(root: HTMLElement): void {
             stat('Accept below', limit.toFixed(1), 'threshold', 'robust-threshold'),
           ),
           verdict(
-            arm.accepted / arm.trials > 0.5 ? 'pass' : 'fail',
-            arm.accepted / arm.trials > 0.5
-              ? `Still robust here: most codewords survive δ = ${delta.toFixed(2)}`
-              : `Past the edge: most codewords no longer decode at δ = ${delta.toFixed(2)}`,
+            'none',
+            `In this sample at δ = ${delta.toFixed(2)}, the detector accepted ${num(arm.accepted)} and ` +
+              `rejected ${num(arm.trials - arm.accepted)} of ${num(arm.trials)} codewords.`,
             { claim: 'robust-verdict' },
           ),
         ),

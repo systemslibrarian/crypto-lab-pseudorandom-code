@@ -468,3 +468,24 @@ test('classroom labels distinguish possible supports, strict rejection and mean 
   ]).analyze();
   expect(result.violations).toEqual([]);
 });
+
+
+test('robustness reports finite detector outcomes with their exact denominator', async ({ page }) => {
+  await boot(page, 'dark');
+  await page.getByRole('tab', { name: 'Robustness' }).click();
+  await page.locator('#delta-range').press('Home');
+  await page.locator('#robust-run').click();
+  const panel = page.locator('#panel-robust');
+  const summary = panel.locator('[data-verdict="robust-verdict"]');
+  await expect(summary).toContainText(/In this sample at δ = 0.00/);
+  const shown = await summary.innerText();
+  const counts = shown.match(/accepted (\d+) and rejected (\d+) of (\d+) codewords/);
+  expect(counts).not.toBeNull();
+  const [accepted, rejected, total] = counts!.slice(1).map(Number);
+  expect(total).toBe(300);
+  expect(accepted + rejected).toBe(total);
+  await expect(panel.locator('[data-stat="robust-accepted"]')).toContainText(`${accepted} / ${total}`);
+  const scan = await new AxeBuilder({ page }).include('#panel-robust')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
