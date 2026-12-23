@@ -4,7 +4,7 @@
      line below was written by the run that produced it, which is the whole
      point of §4.1c. Re-run with `npm run mutation`. -->
 
-Run 2026-12-12. Unmutated bundle `fa45480a78a4fb04`; after restoring, `fa45480a78a4fb04` — identical.
+Run 2026-12-23. Unmutated bundle `4edf7f5b5b153139`; after restoring, `4edf7f5b5b153139` — identical.
 
 A kill requires all four rules: the owning command passed unmutated in this same run; the patch
 changed the file (its anchor occurring exactly once); the built bundle hash moved, and the browser
@@ -13,35 +13,41 @@ that does not compile is DOES NOT BUILD and is never a kill.
 
 | # | Mutation | Judged by | Outcome | Observed |
 |---|---|---|---|---|
-| 1 | s_i is sampled with weight t instead of t - 1 | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 59 of 164 tests failed; first: ten codewords at (4096, t = 3, eta = 0.05) are unremarkable to both [slow] |
-| 2 | the unit entry of P's row is omitted, so P G != 0 | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 62 of 164 tests failed; first: accepts at least 97% of 300 codewords and 0 of 300 random strings [slow] |
-| 3 | the permutation is applied to G's rows but not to P's columns | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 60 of 164 tests failed; first: a freshly generated key passes, and the check really walked all r rows |
-| 4 | the pad z is left out of decoding | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 14 of 164 tests failed; first: the generated key really decodes its own codewords, which is what the invariant buys |
-| 5 | the acceptance threshold uses r^(-1/2) instead of r^(-1/4) | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 11 of 164 tests failed; first: n = 4096: r = 4055 gives 1519.3 |
-| 6 | the distinguisher reads the secret key | claims suite | **KILLED** | claims suite failed: 4 failed; first: 3 [claims] › e2e/claims.spec.ts:203:3 › displayed claims › the comparison count shown is the one grouping the rendered G gives (467ms) |
-| 7 | the distinguisher's verdict is set when comparisons exist, not from the agreement | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 3 of 164 tests failed; first: flags at least 99% of 300 codewords and at most 1% of 300 random strings [slow] |
-| 8 | the weak-key probability is computed with N = C(k, t) | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 13 of 164 tests failed; first: at (4096, t = 3) there are 820 possible appended rows against 4055 of them |
-| 9 | acceptance uses <= on a syndrome weight over only the first half of the checks | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 8 of 164 tests failed; first: the pad is what stops the all-zero STRING decoding as a codeword |
-| 10 | the muted text token is degraded below 4.5:1 | accessibility gate | **KILLED** | accessibility gate failed: 2 failed; first: 1 [a11y] › e2e/a11y.spec.ts:40:3 › no WCAG A/AA violations in dark theme (966ms) |
-| 11 | the negative-claim sentence is deleted from the page | claims suite | **KILLED** | claims suite failed: 1 failed; first: 11 [claims] › e2e/claims.spec.ts:358:3 › the negative claim › every check reports success and the public key tells the strings apart anyway (5.3s) |
-| 12 | the Challenge accepts an unknown key mode | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: rejects unknown modes and hidden worlds before exposing a view |
-| 13 | the Challenge accepts a hidden world outside one bit | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: rejects unknown modes and hidden worlds before exposing a view |
-| 14 | normal-key generation stops rejecting repeated public rows | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: rejects a sampled row collision before constructing a normal key |
-| 15 | the repeated row is injected into normal mode instead of weak mode | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 3 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
-| 16 | weak mode copies a row onto itself | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
-| 17 | the codeword and uniform world constructors are swapped | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
-| 18 | the public mask is omitted from the codeword world | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
-| 19 | Bernoulli noise fires on nineteen outcomes instead of one | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
-| 20 | the uniform world becomes the all-zero string | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
-| 21 | the codeword drops half of the public generator product | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: reproduces the shared browser and native-Python fixtures |
-| 22 | the default hidden-world sampler is forced to zero | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: samples the default hidden world as one fair bit from randomBelow(2) |
-| 23 | the exact integer return-type guard is disabled | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: validates query budget and return type fail-closed |
-| 24 | challenge accepts a non-None oracle argument | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 10 tests failed; first: validates query budget and return type fail-closed |
-| 25 | a second challenge query is accepted | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: validates query budget and return type fail-closed |
-| 26 | oracle failure is no longer sticky | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 10 tests failed; first: validates query budget and return type fail-closed |
-| 27 | a closed oracle remains callable | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 10 tests failed; first: keeps oracle failure sticky and closes the capability after finish |
-| 28 | the Challenge win condition is inverted | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 10 tests failed; first: samples the default hidden world as one fair bit from randomBelow(2) |
-| 29 | the rendered correct/incorrect title is inverted | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 10 tests failed; first: samples the default hidden world as one fair bit from randomBelow(2) |
+| 1 | s_i is sampled with weight t instead of t - 1 | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 59 of 176 tests failed; first: accepts at least 97% of 300 codewords and 0 of 300 random strings [slow] |
+| 2 | the unit entry of P's row is omitted, so P G != 0 | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 62 of 176 tests failed; first: P (G u + z + 0 + z) = P G u = 0 |
+| 3 | the permutation is applied to G's rows but not to P's columns | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 60 of 176 tests failed; first: P (G u + z + 0 + z) = P G u = 0 |
+| 4 | the pad z is left out of decoding | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 14 of 176 tests failed; first: P (G u + z + 0 + z) = P G u = 0 |
+| 5 | the acceptance threshold uses r^(-1/2) instead of r^(-1/4) | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 11 of 176 tests failed; first: accepts at least 97% of 300 codewords and 0 of 300 random strings [slow] |
+| 6 | the distinguisher reads the secret key | claims suite | **KILLED** | claims suite failed: 4 failed; first: 3 [claims] › e2e/claims.spec.ts:203:3 › displayed claims › the comparison count shown is the one grouping the rendered G gives (1.3s) |
+| 7 | the distinguisher's verdict is set when comparisons exist, not from the agreement | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 3 of 176 tests failed; first: flags at least 99% of 300 codewords and at most 1% of 300 random strings [slow] |
+| 8 | the weak-key probability is computed with N = C(k, t) | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 13 of 176 tests failed; first: the comparison count lands near r - N(1 - (1 - 1/N)^r) [slow] |
+| 9 | acceptance uses <= on a syndrome weight over only the first half of the checks | npm test (Vitest) | **KILLED** | npm test (Vitest) failed: 8 of 176 tests failed; first: accepts at least 97% of 300 codewords and 0 of 300 random strings [slow] |
+| 10 | the muted text token is degraded below 4.5:1 | accessibility gate | **KILLED** | accessibility gate failed: 2 failed; first: 1 [a11y] › e2e/a11y.spec.ts:50:3 › no WCAG A/AA violations in dark theme at 380px (5.0s) |
+| 11 | the negative-claim sentence is deleted from the page | claims suite | **KILLED** | claims suite failed: 1 failed; first: 11 [claims] › e2e/claims.spec.ts:358:3 › the negative claim › every check reports success and the public key tells the strings apart anyway (6.6s) |
+| 12 | the Challenge accepts an unknown key mode | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: rejects unknown modes and hidden worlds before exposing a view |
+| 13 | the Challenge accepts a hidden world outside one bit | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: rejects unknown modes and hidden worlds before exposing a view |
+| 14 | the Challenge stops drawing G again when its rows are dependent | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 3 of 15 tests failed; first: reproduces the independently computed fixtures shared with the Python kit |
+| 15 | the repeated row is injected into normal mode instead of weak mode | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 3 of 15 tests failed; first: reproduces the independently computed fixtures shared with the Python kit |
+| 16 | weak mode copies a row onto itself | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 15 tests failed; first: reproduces the independently computed fixtures shared with the Python kit |
+| 17 | the codeword and uniform world constructors are swapped | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 4 of 15 tests failed; first: reproduces the independently computed fixtures shared with the Python kit |
+| 18 | the public mask is omitted from the codeword world | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 15 tests failed; first: reproduces the independently computed fixtures shared with the Python kit |
+| 19 | Bernoulli noise fires on nineteen outcomes instead of one | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 15 tests failed; first: reproduces the independently computed fixtures shared with the Python kit |
+| 20 | the uniform world becomes the all-zero string | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 3 of 15 tests failed; first: reproduces the independently computed fixtures shared with the Python kit |
+| 21 | the codeword drops half of the public generator product | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 15 tests failed; first: reproduces the independently computed fixtures shared with the Python kit |
+| 22 | the default hidden-world sampler is forced to zero | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 15 tests failed; first: uses fresh crypto randomness for every game |
+| 23 | the exact integer return-type guard is disabled | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: accepts only the numbers 0 and 1 as an answer |
+| 24 | challenge accepts a non-None oracle argument | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: allows one challenge(None) call and keeps the first failure |
+| 25 | a second challenge query is accepted | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: allows one challenge(None) call and keeps the first failure |
+| 26 | oracle failure is no longer sticky | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: allows one challenge(None) call and keeps the first failure |
+| 27 | a closed oracle remains callable | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: closes the game after finish |
+| 28 | the Challenge win condition is inverted | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 3 of 15 tests failed; first: samples the default hidden world as one fair bit from randomBelow(2) |
+| 29 | the rendered correct/incorrect title is inverted | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 2 of 15 tests failed; first: samples the default hidden world as one fair bit from randomBelow(2) |
+| 30 | the rank test of G always reports full rank | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 3 of 15 tests failed; first: reproduces the independently computed fixtures shared with the Python kit |
+| 31 | the oracle reply also carries the hidden world | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: returns only copied public material with the declared widths |
+| 32 | the default bounded draw always returns 0 | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: uses fresh crypto randomness for every game |
+| 33 | the result text names the wrong world | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: writes the result and the record in plain words |
+| 34 | the noise rate stated in the view is changed | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 3 of 15 tests failed; first: states a square 64 x 64 G and eta 0.05 |
+| 35 | the game record loses the size of G | Challenge contract unit suite | **KILLED** | Challenge contract unit suite failed: 1 of 15 tests failed; first: writes the result and the record in plain words |
 
 ## Why each mutation is in the ledger
 
@@ -100,7 +106,7 @@ that does not compile is DOES NOT BUILD and is never a kill.
 
 - `src/challenge/prc-game.ts`
 
-**14. normal-key generation stops rejecting repeated public rows** — A repeated row in the negative control would give the named attack the same signal as weak mode.
+**14. the Challenge stops drawing G again when its rows are dependent** — G must have independent rows before weak mode copies one row. Otherwise the normal key can carry a repeated row or another relation among its rows, and both the named attack and generic decoding get a signal that the page says is not there.
 
 - `src/challenge/prc-game.ts`
 
@@ -128,7 +134,7 @@ that does not compile is DOES NOT BUILD and is never a kill.
 
 - `src/challenge/prc-game.ts`
 
-**21. the codeword drops half of the public generator product** — Both 32-bit halves of each public 64-bit row contribute to the declared linear codeword.
+**21. the codeword drops half of the public generator product** — Both 32-bit halves of the seed u, and so of each public 64-bit row, contribute to the declared linear codeword.
 
 - `src/challenge/prc-game.ts`
 
@@ -161,6 +167,30 @@ that does not compile is DOES NOT BUILD and is never a kill.
 - `src/challenge/prc-game.ts`
 
 **29. the rendered correct/incorrect title is inverted** — The visible verdict must agree with the checker rather than praising a losing guess.
+
+- `src/challenge/prc-game.ts`
+
+**30. the rank test of G always reports full rank** — The rank test is what makes the normal key free of relations among its rows; a test that always says yes leaves dependent keys in the game.
+
+- `src/challenge/prc-game.ts`
+
+**31. the oracle reply also carries the hidden world** — challenge(None) may return only public values; a reply that names the world lets any program win every game.
+
+- `src/challenge/prc-game.ts`
+
+**32. the default bounded draw always returns 0** — Every game must use fresh crypto randomness for z, the hidden world, the weak pair and the noise.
+
+- `src/challenge/prc-game.ts`
+
+**33. the result text names the wrong world** — The detail line a student reads after each game must name the world that the checker used.
+
+- `src/challenge/prc-game.ts`
+
+**34. the noise rate stated in the view is changed** — eta = 0.05 is what the stated prediction 0.7025 rests on; the constant, the view and the encoder must agree.
+
+- `src/challenge/prc-game.ts`
+
+**35. the game record loses the size of G** — The exported record of a game states the size of G that the game used.
 
 - `src/challenge/prc-game.ts`
 

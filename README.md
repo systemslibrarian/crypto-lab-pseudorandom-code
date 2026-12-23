@@ -42,11 +42,15 @@ possibilities for 4,055 rows, so rows repeat by pigeonhole before any birthday a
 and two positions carrying the same row of `G` agree in a codeword with probability
 `1/2 + (1−2η)²/2` instead of `1/2`. Anyone holding the public key can find them by hashing and count.
 
-The **Challenge** turns that signal into a student-written Python experiment. Its weak-key arm gives
-each trial a fresh public generator conditioned to contain one repeated row; the worked equality
-classifier has exact success 0.7025 at `eta = 0.05`. Its no-repeat arm is the named negative control,
-where the same program falls back to the fair-bit baseline of 0.5. Python runs in a terminable Worker,
-and the downloadable kit independently mirrors the browser oracle and game.
+The **Challenge** turns that signal into a student-written Python experiment. Each game gives a
+fresh public `G` with 64 rows and 64 columns, a mask `z` and one 64-bit sample: a noisy codeword
+`G·u ⊕ z ⊕ e` from the lab's own encoder, or 64 random bits. `G` is square and its rows are
+linearly independent, so the only relation among its rows is the one the game puts there. On the
+weak key two rows are equal, and comparing the two sample bits at those rows wins with probability
+exactly 0.7025 at `η = 0.05`, the best any program can do. On the normal key no two rows are equal,
+a codeword is exactly a uniform string, and every program, the same one included, wins half the
+games. Python runs in a worker with a 4-second limit per game, and the downloadable kit plays the
+same game.
 
 **Sizes run here:** `n ∈ {4096, 8192}`, `t ∈ {3…8}`, `g = 64`, `η ∈ [0, 0.25]`. One attack is built:
 Attack-II. **Not production crypto — a teaching demo at toy sizes.** The parameters are chosen so a
@@ -79,7 +83,7 @@ key generates and three hundred trials run inside a browser tab, not so anything
    robustness each `t` can still afford — and then a clearly marked list of what this lab does not
    show.
 7. **Challenge.** Write `adversary(oracle) -> int` in Python, measure the repeated-row attack on a
-   fresh conditioned key per trial, and compare it with the no-repeat control.
+   fresh weak key in every game, then run the same program on keys with no repeated row.
 
 ---
 
@@ -189,13 +193,35 @@ npm run test:e2e:all   # everything above plus the cross-browser flows
 npm run mutation       # replay the mutation ledger (see below)
 ```
 
-Run the same Challenge away from the browser with Python 3.11+ and no third-party Python packages:
+Run the same Challenge away from the browser with Python 3.10 or newer and no other packages:
 
 ```bash
-python python/run_game.py python/solutions/repeated_row.py --mode weak-key --trials 1000
-python python/run_game.py python/solutions/normal_baseline.py --mode normal-key --trials 1000
-python -m unittest discover -s python/tests
+cd python
+python run_game.py solutions/repeated_row.py --mode weak-key --trials 1000
+python run_game.py solutions/repeated_row.py --mode normal-key --trials 1000
+python -m unittest discover -s tests
 ```
+
+### Challenge: tell a noisy codeword from a random string
+
+- **What the program receives.** One call `oracle.challenge(None)` per game returns `G` (64 rows,
+  each a 16-digit hex string), the mask `z` and the `sample` (64 bytes each, every byte 0 or 1),
+  the exercise name `mode` and `eta = 0.05`. The seed, the noise and the hidden world stay in the
+  page.
+- **What it returns.** `0` for "noisy codeword", `1` for "random string". `True` and `False` count
+  as 1 and 0. Anything else, a second call, an argument other than `None`, an error, or more
+  than 4 seconds ends the run.
+- **How a game is won.** The answer names the world that a hidden fair coin picked. The page
+  reports the success rate, the signed advantage `2 × success − 1` and their Wilson intervals.
+- **Predicted results.** Weak key: 0.7025 for the repeated-row comparison, which is the best
+  possible. Normal key: 0.5 for every program. A program without the idea (constant answers,
+  comparing two other rows, generic decoding by information-set decoding) stays at 0.5 on both.
+- **Why `G` is square.** An earlier version used 128 rows of 64 bits. Then a codeword lies in a
+  small subspace, and plain information-set decoding, which never looks for a repeated row, won
+  89 and 94 of 100 games on the page. With 64 independent rows that subspace is the whole space.
+- **The kit** (`python/`): the same game in plain Python (`labkit/game.py`), `run_game.py`, which
+  runs the program in a separate process with only `challenge` in reach and the page's rules, the
+  page's starter and worked program, fixtures computed by an independent script, and 29 tests.
 
 There is no backend. The page self-hosts its pinned Pyodide runtime under the lab's Vite base and
 loads it only on the first Challenge Run. The exhibit cryptography is hand-rolled over typed arrays
@@ -243,10 +269,12 @@ and is never persisted or transmitted.
 
 ## Build & Verify
 
-**164 unit tests** (Vitest, `npm test`) across eleven suites, plus **14 claims tests**, **2 axe gate
-tests**, **7 Challenge/reading browser tests**, and **5 functional flows in four browser engines**
-(Playwright). The two Challenge fixture records are deterministic cross-language oracle checks;
-all reported experiment outcomes still come from fresh runs.
+**176 unit tests** (Vitest, `npm test`) across thirteen suites, plus **14 claims tests**, **2 axe gate
+tests**, **9 Challenge/reading browser tests**, and **5 functional flows in four browser engines**
+(Playwright). `npm test` also runs the Python kit's own 29 tests when Python 3.10 or newer is
+installed. The four Challenge fixture records were computed by an independent script and are
+reproduced by both the page's tests and the kit's; all reported experiment outcomes still come
+from fresh runs.
 
 | Suite | Tests | What it holds |
 |---|---|---|
@@ -259,7 +287,9 @@ all reported experiment outcomes still come from fresh runs.
 | `src/prc/trials.test.ts` | 9 | that the runner yields, so a cancel can land; histogram binning |
 | `src/prc/rates.test.ts` | 9 | **Check D** — acceptance, mean syndrome weight and the heavy tail, over 300 trials each |
 | `src/prc/invariants.test.ts` | 7 | **Invariant 1** — `P·G = 0` checked against keys that really are broken, and the worker round-trip |
-| `src/challenge/prc-game.test.ts` | 10 | the Challenge oracle schema, conditioned key modes, freshness, fail-closed query and result contract, checker, and shared browser/Python fixtures |
+| `src/challenge/prc-game.test.ts` | 15 | the Challenge: shared fixtures, a square `G` of full rank (one repeated row on the weak key), the codeword built by the lab's `encodeWith`, fresh crypto randomness, the one-call rule, the win rule in each world, and the result texts |
+| `src/python-kit.test.ts` | 4 | the kit's starter, worked program, helpers and messages are the page's; runs the kit's 29 Python tests |
+| `src/challenge/prc-game.stats.test.ts` | 3 | 2,000 and 1,000 fresh games: the worked program at 0.7025 on the weak key and 0.5 on the normal key, and the program without the idea at 0.5 |
 | `src/reading.test.ts` | 3 | pinned DOI/official-source records, real exhibit identifiers, and shared Further reading rendering |
 
 **The formula table, asserted to four decimal places** (`src/prc/params.test.ts`). Every value was
@@ -297,8 +327,8 @@ comparisons available, **the page refuses a verdict on a single string** rather 
 A distinguisher that called a string either way on two bits would report both false positives and
 false negatives at a high rate, which is what the comparison floor exists to prevent.
 
-**The mutation ledger** (`audits/MUTATION-LEDGER.md`, `scripts/mutations.mjs`). Eleven mutations,
-each recorded as a concrete patch — a file, an anchor that must occur exactly once, and its
+**The mutation ledger** (`audits/MUTATION-LEDGER.md`, `scripts/mutations.mjs`). Thirty-five mutations
+(eleven for the lab, twenty-four for the Challenge game), each recorded as a concrete patch — a file, an anchor that must occur exactly once, and its
 replacement — rather than as a sentence describing an edit. `npm run mutation` applies each one,
 confirms the build still succeeds, confirms the built bundle's hash moved, runs the owning command
 with `CI=1` so no reused preview server can answer from unmutated code, and writes what it observed.

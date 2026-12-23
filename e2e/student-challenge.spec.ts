@@ -2,22 +2,54 @@ import { expect, test, type Page } from '@playwright/test';
 import { scan } from './gate';
 import { assertThisLab } from './identity';
 
-const NORMAL_BASELINE = `def adversary(oracle) -> int:
-    oracle.challenge(None)
-    return 0
-`;
-
+// The page's worked program (src/student-challenge.ts), copied here as a student would paste it.
 const REPEATED_ROW_SOLUTION = `def adversary(oracle) -> int:
     view = oracle.challenge(None)
     seen = {}
-    for index, row in enumerate(view["G"]):
+    for j, row in enumerate(view["G"]):
         if row in seen:
-            first = seen[row]
-            left = view["sample"][first] ^ view["z"][first]
-            right = view["sample"][index] ^ view["z"][index]
-            return 0 if left == right else 1
-        seen[row] = index
-    return 0
+            i = seen[row]
+            # Rows i and j of G are equal, so bits i and j
+            # of G.u are equal. Remove the mask z: then the
+            # two bits differ only if noise flipped one.
+            a = view["sample"][i] ^ view["z"][i]
+            b = view["sample"][j] ^ view["z"][j]
+            return 0 if a == b else 1  # equal: codeword
+        seen[row] = j
+    return 0  # no repeated row: nothing to test
+`;
+
+// Generic decoding (information-set decoding), which never looks for a repeated row. On the
+// earlier 128 x 64 game it won 89 and 94 of 100 games on this page. With the square G of full
+// rank every sample decodes, so it answers 0 every time and stays at chance.
+const GENERIC_DECODER = `import random
+
+def adversary(oracle) -> int:
+    view = oracle.challenge(None)
+    rows = [int(row, 16) for row in view["G"]]
+    y = [s ^ z for s, z in zip(view["sample"], view["z"])]
+    aug = [(rows[i] << 1) | y[i] for i in range(len(rows))]
+    order = list(range(len(rows)))
+    for _ in range(200):
+        random.shuffle(order)
+        basis = {}
+        for i in order:
+            v = aug[i]
+            for p, b in basis.items():
+                if (v >> (p + 1)) & 1:
+                    v ^= b
+            if v >> 1 == 0:
+                continue
+            p = (v >> 1).bit_length() - 1
+            for q in list(basis):
+                if (basis[q] >> (p + 1)) & 1:
+                    basis[q] ^= v
+            basis[p] = v
+        s = sum(1 << p for p, b in basis.items() if b & 1)
+        weight = sum((bin(rows[i] & s).count("1") & 1) ^ y[i] for i in range(len(rows)))
+        if weight <= 12:
+            return 0
+    return 1
 `;
 
 async function enter(page: Page): Promise<void> {
@@ -73,19 +105,40 @@ test.describe.serial('shared Python Challenge', () => {
     expect(pythonRequests).toEqual([]);
   });
 
-  test('repeated-row attack matches its advantage and the no-repeat control stays at chance', async ({ page }) => {
+  test('repeated-row attack matches its advantage and the same program stays at chance on the normal key', async ({ page }) => {
     await enter(page);
     await select(page, 'weak-key');
     await page.locator('#student-code').fill(REPEATED_ROW_SOLUTION);
+    // 200 games at success 0.7025: mean 140.5, standard deviation 6.5.
     const weakWins = await runBatch(page, 200);
     expect(weakWins).toBeGreaterThanOrEqual(115);
-    expect(weakWins).toBeLessThanOrEqual(170);
+    expect(weakWins).toBeLessThanOrEqual(166);
 
+    // The control: the same program on keys with no repeated row. Mean 100, deviation 7.1.
     await select(page, 'normal-key');
-    await page.locator('#student-code').fill(NORMAL_BASELINE);
+    await page.locator('#student-code').fill(REPEATED_ROW_SOLUTION);
     const normalWins = await runBatch(page, 200);
-    expect(normalWins).toBeGreaterThanOrEqual(75);
-    expect(normalWins).toBeLessThanOrEqual(125);
+    expect(normalWins).toBeGreaterThanOrEqual(72);
+    expect(normalWins).toBeLessThanOrEqual(128);
+  });
+
+  test('generic decoding without the repeated row stays at chance on both keys', async ({ page }) => {
+    await enter(page);
+    await page.locator('#student-code').fill(GENERIC_DECODER);
+    for (const id of ['normal-key', 'weak-key'] as const) {
+      await select(page, id);
+      // 40 games at success 0.5: mean 20, standard deviation 3.2. The old game gave about 37.
+      const wins = await runBatch(page, 40);
+      expect(wins, id).toBeGreaterThanOrEqual(8);
+      expect(wins, id).toBeLessThanOrEqual(32);
+    }
+  });
+
+  test('True and False count as 1 and 0, as in the Python kit', async ({ page }) => {
+    await enter(page);
+    await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    oracle.challenge(None)\n    return True\n');
+    await runBatch(page, 10);
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete');
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh, and duplicate runs are ignored', async ({ page }) => {
@@ -106,7 +159,7 @@ test.describe.serial('shared Python Challenge', () => {
     const second = await page.locator('#student-state').getAttribute('data-run-id');
     expect(second).not.toBe(first);
     await expect(page.locator('#student-batches-attempted')).toHaveText('2');
-    await page.locator('#student-code').fill(NORMAL_BASELINE);
+    await page.locator('#student-code').fill(GENERIC_DECODER);
     await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'retired');
     await expect(page.locator('#student-state')).toContainText('Run again');
   });
@@ -117,6 +170,8 @@ test.describe.serial('shared Python Challenge', () => {
       ['def adversary(oracle) -> int:\n    return 2\n', 'must return the number 0 or 1'],
       ['def adversary(oracle) -> int:\n    oracle.challenge(0)\n    return 0\n', 'challenge(None)'],
       ['def adversary(oracle) -> int:\n    oracle.challenge(None)\n    oracle.challenge(None)\n    return 0\n', 'one challenge'],
+      ['def adversary(oracle) -> int:\n    oracle.challenge()\n    return 0\n', 'Call challenge(None).'],
+      ['def adversary(oracle) -> int:\n    try:\n        oracle.challenge(0)\n    except Exception:\n        pass\n    oracle.challenge(None)\n    return 0\n', 'Call challenge(None).'],
       ["def adversary(oracle) -> int:\n    raise ValueError('student boom')\n", 'student boom'],
     ] as const) {
       await page.locator('#student-code').fill(source);
@@ -136,7 +191,7 @@ test.describe.serial('shared Python Challenge', () => {
   test('runtime-load failure names the cause and kit, sharing keeps code in the fragment without autorun', async ({ page, context }) => {
     await page.route('**/pyodide/**', (route) => route.fulfill({ status: 404, body: 'gone' }));
     await enter(page);
-    await page.locator('#student-code').fill(NORMAL_BASELINE);
+    await page.locator('#student-code').fill(REPEATED_ROW_SOLUTION);
     await page.locator('#student-run').click();
     await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 60_000 });
     await expect(page.locator('#student-state')).toContainText('Python could not be loaded');
@@ -150,7 +205,7 @@ test.describe.serial('shared Python Challenge', () => {
     const requests: string[] = [];
     second.on('request', (request) => requests.push(request.url()));
     await second.goto(link);
-    await expect(second.locator('#student-code')).toHaveValue(NORMAL_BASELINE);
+    await expect(second.locator('#student-code')).toHaveValue(REPEATED_ROW_SOLUTION);
     await expect(second.locator('#student-share-status')).toContainText('It has not been run');
     await expect(second.locator('#student-attempted')).toHaveText('0');
     expect(requests.some((request) => request.includes('share='))).toBe(false);

@@ -35,8 +35,8 @@
       { "paper": "nist", "why": "Section 2.3 and the abstract frame statistical tests as first-step diagnostics, not proofs of cryptographic pseudorandomness." }
     ],
     "challenge": [
-      { "paper": "attack", "why": "Attack II supplies the repeated-row parity test used by the worked Python distinguisher." },
-      { "paper": "prc", "why": "The construction supplies the codeword and uniform-string worlds that the Challenge compares." }
+      { "paper": "attack", "why": "Attack-II, the attack of tab 5, compares the bits at two equal rows of the public matrix G, as the worked Python program does." },
+      { "paper": "prc", "why": "Construction 2 encodes as x = G·u ⊕ z ⊕ e, which is how the Challenge makes its noisy codewords." }
     ]
   },
   "labels": {

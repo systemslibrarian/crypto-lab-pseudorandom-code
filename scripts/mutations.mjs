@@ -289,14 +289,14 @@ export const MUTATIONS = [
   },
   {
     id: 14,
-    title: 'normal-key generation stops rejecting repeated public rows',
-    why: 'A repeated row in the negative control would give the named attack the same signal as weak mode.',
+    title: 'the Challenge stops drawing G again when its rows are dependent',
+    why: 'G must have independent rows before weak mode copies one row. Otherwise the normal key can carry a repeated row or another relation among its rows, and both the named attack and generic decoding get a signal that the page says is not there.',
     owner: 'challengeUnit',
     expect: 'killed',
     patches: [{
       file: 'src/challenge/prc-game.ts',
-      anchor: 'if (seen.has(label)) continue;',
-      replace: 'if (false && seen.has(label)) continue;',
+      anchor: '} while (rankF2(words, CHALLENGE_N) !== CHALLENGE_N);',
+      replace: '} while (false && rankF2(words, CHALLENGE_N) !== CHALLENGE_N);',
     }],
   },
   {
@@ -343,8 +343,8 @@ export const MUTATIONS = [
     expect: 'killed',
     patches: [{
       file: 'src/challenge/prc-game.ts',
-      anchor: 'sample[index] = encoded ^ z[index]! ^ noise;',
-      replace: 'sample[index] = encoded ^ noise;',
+      anchor: 'const key: PublicKey = { n: CHALLENGE_N, g: CHALLENGE_G, G: words, wordsPerRow: WORDS_PER_ROW, z: packedZ };',
+      replace: 'const key: PublicKey = { n: CHALLENGE_N, g: CHALLENGE_G, G: words, wordsPerRow: WORDS_PER_ROW, z: new Uint32Array(packedZ.length) };',
     }],
   },
   {
@@ -355,8 +355,8 @@ export const MUTATIONS = [
     expect: 'killed',
     patches: [{
       file: 'src/challenge/prc-game.ts',
-      anchor: 'const noise = below(20) === 0 ? 1 : 0;',
-      replace: 'const noise = below(20) !== 0 ? 1 : 0;',
+      anchor: 'if (below(20) === 0) setBit(noise, index);',
+      replace: 'if (below(20) !== 0) setBit(noise, index);',
     }],
   },
   {
@@ -374,13 +374,13 @@ export const MUTATIONS = [
   {
     id: 21,
     title: 'the codeword drops half of the public generator product',
-    why: 'Both 32-bit halves of each public 64-bit row contribute to the declared linear codeword.',
+    why: 'Both 32-bit halves of the seed u, and so of each public 64-bit row, contribute to the declared linear codeword.',
     owner: 'challengeUnit',
     expect: 'killed',
     patches: [{
       file: 'src/challenge/prc-game.ts',
-      anchor: 'const encoded = parity32(words[2 * index]! & seedLeft) ^ parity32(words[2 * index + 1]! & seedRight);',
-      replace: 'const encoded = parity32(words[2 * index]! & seedLeft) ^ (seedRight & 0);',
+      anchor: 'const seed = Uint32Array.of(word() >>> 0, word() >>> 0);',
+      replace: 'const seed = Uint32Array.of(word() >>> 0, word() & 0);',
     }],
   },
   {
@@ -477,6 +477,78 @@ export const MUTATIONS = [
       file: 'src/challenge/prc-game.ts',
       anchor: "title: guess === bit ? 'Correct sample world' : 'Incorrect sample world',",
       replace: "title: guess !== bit ? 'Correct sample world' : 'Incorrect sample world',",
+    }],
+  },
+  {
+    id: 30,
+    title: 'the rank test of G always reports full rank',
+    why: 'The rank test is what makes the normal key free of relations among its rows; a test that always says yes leaves dependent keys in the game.',
+    owner: 'challengeUnit',
+    expect: 'killed',
+    patches: [{
+      file: 'src/challenge/prc-game.ts',
+      anchor: '  return rank;\n}',
+      replace: '  return rank * 0 + rows;\n}',
+    }],
+  },
+  {
+    id: 31,
+    title: 'the oracle reply also carries the hidden world',
+    why: 'challenge(None) may return only public values; a reply that names the world lets any program win every game.',
+    owner: 'challengeUnit',
+    expect: 'killed',
+    patches: [{
+      file: 'src/challenge/prc-game.ts',
+      anchor: 'return structuredClone(view) as unknown as WireValue;',
+      replace: 'return structuredClone({ ...view, bit }) as unknown as WireValue;',
+    }],
+  },
+  {
+    id: 32,
+    title: 'the default bounded draw always returns 0',
+    why: 'Every game must use fresh crypto randomness for z, the hidden world, the weak pair and the noise.',
+    owner: 'challengeUnit',
+    expect: 'killed',
+    patches: [{
+      file: 'src/challenge/prc-game.ts',
+      anchor: 'if (value < limit) return value % upper;',
+      replace: 'if (value < limit) return 0;',
+    }],
+  },
+  {
+    id: 33,
+    title: 'the result text names the wrong world',
+    why: 'The detail line a student reads after each game must name the world that the checker used.',
+    owner: 'challengeUnit',
+    expect: 'killed',
+    patches: [{
+      file: 'src/challenge/prc-game.ts',
+      anchor: "const WORLD_NAMES = ['a noisy codeword (world 0)', 'a random string (world 1)'] as const;",
+      replace: "const WORLD_NAMES = ['a random string (world 1)', 'a noisy codeword (world 0)'] as const;",
+    }],
+  },
+  {
+    id: 34,
+    title: 'the noise rate stated in the view is changed',
+    why: 'eta = 0.05 is what the stated prediction 0.7025 rests on; the constant, the view and the encoder must agree.',
+    owner: 'challengeUnit',
+    expect: 'killed',
+    patches: [{
+      file: 'src/challenge/prc-game.ts',
+      anchor: 'export const CHALLENGE_ETA = 0.05;',
+      replace: 'export const CHALLENGE_ETA = 0.1;',
+    }],
+  },
+  {
+    id: 35,
+    title: 'the game record loses the size of G',
+    why: 'The exported record of a game states the size of G that the game used.',
+    owner: 'challengeUnit',
+    expect: 'killed',
+    patches: [{
+      file: 'src/challenge/prc-game.ts',
+      anchor: 'record: { mode, eta: CHALLENGE_ETA, rows: CHALLENGE_N, columns: CHALLENGE_G },',
+      replace: 'record: { mode, eta: CHALLENGE_ETA, rows: CHALLENGE_N },',
     }],
   },
 ];
