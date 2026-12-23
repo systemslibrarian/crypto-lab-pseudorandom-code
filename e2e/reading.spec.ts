@@ -9,10 +9,11 @@ const expected = [
 
 test('Further reading is visible on initial load outside main in pinned order', async ({ page }) => {
   await assertThisLab(page, '.');
-  const section = page.locator('#lecture-reading');
+  const section = page.locator('#further-reading');
   await expect(section).toBeVisible();
   await expect(section.getByRole('heading', { name: 'Further reading' })).toBeVisible();
-  await expect(page.locator('main #lecture-reading')).toHaveCount(0);
+  await expect(page.locator('main #further-reading')).toHaveCount(0);
+  await expect(section.locator('ul > li')).toHaveCount(expected.length);
   const links = section.locator('a');
   await expect(links).toHaveCount(expected.length);
   for (let index = 0; index < expected.length; index += 1) {

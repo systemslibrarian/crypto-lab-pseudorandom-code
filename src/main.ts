@@ -9,7 +9,6 @@ import { renderRobustPanel } from './ui/robustPanel.js';
 import { renderWeakPanel } from './ui/weakPanel.js';
 import { store } from './ui/store.js';
 import { publishKey } from './ui/testHook.js';
-import { readingSectionMarkup } from './reading.js';
 import { mountPrcChallenge } from './student-challenge.js';
 
 type PanelKey = 'keys' | 'detect' | 'robust' | 'randomness' | 'weak' | 'choose' | 'challenge';
@@ -41,7 +40,6 @@ function selectTab(key: PanelKey): void {
     const isActive = tab.dataset.panel === key;
     tab.setAttribute('aria-selected', String(isActive));
     tab.tabIndex = isActive ? 0 : -1;
-    tab.classList.toggle('active', isActive);
     panelEl(tab.dataset.panel as PanelKey).hidden = !isActive;
   }
   ensureRendered(key);
@@ -50,7 +48,14 @@ function selectTab(key: PanelKey): void {
 function wireTabs(): void {
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'));
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => selectTab(tab.dataset.panel as PanelKey));
+    tab.addEventListener('click', (event) => {
+      const key = tab.dataset.panel as PanelKey;
+      selectTab(key);
+      // A pointer click brings the panel's top to just under the sticky top bar (its
+      // scroll-margin-top). Keyboard activation (a click with detail 0) and the arrow
+      // keys do not scroll, so the focused tab stays in view.
+      if (event.detail > 0) panelEl(key).scrollIntoView({ block: 'start' });
+    });
     // Roving-tabindex arrow-key navigation across the tablist (WAI-ARIA pattern).
     tab.addEventListener('keydown', (event) => {
       let next = -1;
@@ -76,12 +81,6 @@ store.subscribe((state) => {
 renderKeyBar(document.getElementById('key-bar') as HTMLElement);
 wireTabs();
 selectTab('keys');
-
-const reading = document.getElementById('lecture-reading');
-if (reading) {
-  const fragment = new DOMParser().parseFromString(`<body>${readingSectionMarkup()}</body>`, 'text/html');
-  reading.replaceChildren(...Array.from(fragment.body.childNodes));
-}
 
 function activateLinkedPanel(): void {
   const alias = location.hash === '#student-adversary' || location.hash === '#attack-challenge';

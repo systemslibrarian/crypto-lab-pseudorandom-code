@@ -232,38 +232,31 @@ and is never persisted or transmitted.
 
 ## Primary Sources
 
-- **Construction and keys:** Miranda Christ and Sam Gunn, “Pseudorandom Error-Correcting Codes,”
-  *Advances in Cryptology – CRYPTO 2024*, Lecture Notes in Computer Science, 2024, pp. 325–347,
-  [doi:10.1007/978-3-031-68391-6_10](https://doi.org/10.1007/978-3-031-68391-6_10). Library ID CL8325.
-- **Public-key distinguisher:** Tianrui Wang, Anyu Wang, Tianshuo Cong, Delong Ran, Jinyuan Liu and
-  Xiaoyun Wang, “Cryptanalysis of LDPC-Based Pseudorandom Error-Correcting Codes,” IACR Cryptology
-  ePrint Archive, Report 2025/2283, 2025. [Official ePrint; no verified paper DOI](https://eprint.iacr.org/2025/2283).
-  Library ID CL5114.
-- **Statistical-test scope:** L E Bassham III, A L Rukhin, J Soto, J R Nechvatal, M E Smid,
-  E B Barker, S D Leigh, M Levenson, M Vangel, D L Banks, N A Heckert, J F Dray and S Vo,
-  “A statistical test suite for random and pseudorandom number generators for cryptographic
-  applications,” NIST Special Publication 800-22 Revision 1a, 2010,
-  [doi:10.6028/NIST.SP.800-22r1a](https://doi.org/10.6028/NIST.SP.800-22r1a). Library ID REF001.
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Construction and keys, Public-key distinguisher, Challenge.** Miranda Christ and Sam Gunn, “Pseudorandom Error-Correcting Codes,” Lecture Notes in Computer Science, 2024, pp. 325–347. [doi:10.1007/978-3-031-68391-6_10](https://doi.org/10.1007/978-3-031-68391-6_10). Construction and keys: Construction 2 and the security definitions explain the zero-bit public-key PRC and its watermarking application. Public-key distinguisher: Compare the concrete weak-key experiment with the construction's asymptotic security setting rather than treating them as the same claim. Challenge: Construction 2 encodes as x = G·u ⊕ z ⊕ e, which is how the Challenge makes its noisy codewords.
+- **Public-key distinguisher, Challenge.** Tianrui Wang, Anyu Wang, Tianshuo Cong, Delong Ran, Jinyuan Liu and Xiaoyun Wang, “Cryptanalysis of LDPC-Based Pseudorandom Error-Correcting Codes,” IACR Cryptology ePrint Archive, Report 2025/2283, 2025. [Official source (no DOI)](https://eprint.iacr.org/2025/2283). Public-key distinguisher: Attack II derives the repeated-row distinguisher and reports its concrete parameter scope; this official ePrint has no verified paper DOI. Challenge: Attack-II, the attack of tab 5, compares the bits at two equal rows of the public matrix G, as the worked Python program does.
+- **Statistical-test scope.** L E Bassham III, A L Rukhin, J Soto, J R Nechvatal, M E Smid, E B Barker, S D Leigh, M Levenson, M Vangel, D L Banks, N A Heckert, J F Dray and S Vo, “A statistical test suite for random and pseudorandom number generators for cryptographic applications,” NIST Special Publication 800-22 Revision 1a, 2010. [doi:10.6028/NIST.SP.800-22r1a](https://doi.org/10.6028/NIST.SP.800-22r1a). Statistical-test scope: Section 2.3 and the abstract frame statistical tests as first-step diagnostics, not proofs of cryptographic pseudorandomness.
+
+<!-- END GENERATED FURTHER READING -->
+
+The list lives in `src/reading.json` and is written here and into the page by
+`npm run reading:write`; `docs/doi-verification.json` holds one bibliographic record per DOI.
 
 ---
 
 ## Related Demos
 
-- **[Token Tell](https://systemslibrarian.github.io/crypto-lab-token-tell/)** — the other side of
-  this coin. It runs the real SynthID-Text keyed detector over watermarked text: a *heuristic*
-  watermark with a keyed statistical detector, where this lab builds the cryptographic primitive
-  that aims to make such a detector's marks provably undetectable without the key.
-- **[Noisy Parity](https://systemslibrarian.github.io/crypto-lab-noisy-parity/)** — Learning Parity
-  with Noise in the HB and HB+ authentication protocols. LPN is the assumption this construction's
-  pseudorandomness rests on; Noisy Parity attacks LPN-based protocols directly, where this lab takes
-  LPN as given and attacks the *key distribution* instead.
-- **[BIKE Vault](https://systemslibrarian.github.io/crypto-lab-bike-vault/)** — QC-MDPC codes and
-  belief-propagation decoding in a post-quantum KEM. Sparse parity checks again, used as a trapdoor
-  for key encapsulation rather than for pseudorandomness, and decoded properly rather than by
-  counting unsatisfied checks.
-- **[McEliece Gate](https://systemslibrarian.github.io/crypto-lab-mceliece-gate/)** — the oldest
-  code-based public-key scheme, where the trapdoor is a hidden Goppa structure rather than low-weight
-  parity checks.
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Token Tell](https://systemslibrarian.github.io/crypto-lab-token-tell/)
+- [Noisy Parity](https://systemslibrarian.github.io/crypto-lab-noisy-parity/)
+- [BIKE Vault](https://systemslibrarian.github.io/crypto-lab-bike-vault/)
+- [McEliece Gate](https://systemslibrarian.github.io/crypto-lab-mceliece-gate/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 
@@ -290,7 +283,7 @@ from fresh runs.
 | `src/challenge/prc-game.test.ts` | 15 | the Challenge: shared fixtures, a square `G` of full rank (one repeated row on the weak key), the codeword built by the lab's `encodeWith`, fresh crypto randomness, the one-call rule, the win rule in each world, and the result texts |
 | `src/python-kit.test.ts` | 4 | the kit's starter, worked program, helpers and messages are the page's; runs the kit's 29 Python tests |
 | `src/challenge/prc-game.stats.test.ts` | 3 | 2,000 and 1,000 fresh games: the worked program at 0.7025 on the weak key and 0.5 on the normal key, and the program without the idea at 0.5 |
-| `src/reading.test.ts` | 3 | pinned DOI/official-source records, real exhibit identifiers, and shared Further reading rendering |
+| `src/reading.test.ts` | 3 | pinned DOI/official-source records, real exhibit names and the Challenge card's citations, and the generated Further reading section |
 
 **The formula table, asserted to four decimal places** (`src/prc/params.test.ts`). Every value was
 computed independently of this implementation before it existed, and the tests carry the literals

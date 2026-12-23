@@ -1,7 +1,7 @@
 /**
  * The key bar: the parameters, the Generate button, and the one key in play.
  *
- * It sits above the tabs rather than inside an exhibit because every exhibit
+ * It opens <main>, above the panels rather than inside one, because every exhibit
  * reads the same key, and a reader needs to see which key that is without
  * hunting for the tab that owns it.
  */

@@ -1,0 +1,46 @@
+{
+  "checkedUtc": "2026-12-12",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 check already recorded in this repository (docs/accuracy-pass.md). No new lookup was made when this file was written.",
+  "records": [
+    {
+      "doi": "10.1007/978-3-031-68391-6_10",
+      "title": "Pseudorandom Error-Correcting Codes",
+      "authors": [
+        "Miranda Christ",
+        "Sam Gunn"
+      ],
+      "year": 2024,
+      "pages": "325-347",
+      "venue": "Lecture Notes in Computer Science",
+      "catalogId": "CL8325",
+      "citation": "Miranda Christ and Sam Gunn, “Pseudorandom Error-Correcting Codes,” Lecture Notes in Computer Science, 2024, pp. 325–347.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.6028/NIST.SP.800-22r1a",
+      "title": "A statistical test suite for random and pseudorandom number generators for cryptographic applications",
+      "authors": [
+        "L E Bassham III",
+        "A L Rukhin",
+        "J Soto",
+        "J R Nechvatal",
+        "M E Smid",
+        "E B Barker",
+        "S D Leigh",
+        "M Levenson",
+        "M Vangel",
+        "D L Banks",
+        "N A Heckert",
+        "J F Dray",
+        "S Vo"
+      ],
+      "year": 2010,
+      "venue": "NIST Special Publication 800-22 Revision 1a",
+      "catalogId": "REF001",
+      "citation": "L E Bassham III, A L Rukhin, J Soto, J R Nechvatal, M E Smid, E B Barker, S D Leigh, M Levenson, M Vangel, D L Banks, N A Heckert, J F Dray and S Vo, “A statistical test suite for random and pseudorandom number generators for cryptographic applications,” NIST Special Publication 800-22 Revision 1a, 2010.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    }
+  ]
+}

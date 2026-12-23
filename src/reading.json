@@ -1,0 +1,29 @@
+[
+  {
+    "label": "Construction and keys, Public-key distinguisher, Challenge",
+    "citation": "Miranda Christ and Sam Gunn, “Pseudorandom Error-Correcting Codes,” Lecture Notes in Computer Science, 2024, pp. 325–347.",
+    "doi": "10.1007/978-3-031-68391-6_10",
+    "catalogId": "CL8325",
+    "checkedUtc": "2026-12-12",
+    "note": "Construction and keys: Construction 2 and the security definitions explain the zero-bit public-key PRC and its watermarking application. Public-key distinguisher: Compare the concrete weak-key experiment with the construction's asymptotic security setting rather than treating them as the same claim. Challenge: Construction 2 encodes as x = G·u ⊕ z ⊕ e, which is how the Challenge makes its noisy codewords."
+  },
+  {
+    "label": "Public-key distinguisher, Challenge",
+    "citation": "Tianrui Wang, Anyu Wang, Tianshuo Cong, Delong Ran, Jinyuan Liu and Xiaoyun Wang, “Cryptanalysis of LDPC-Based Pseudorandom Error-Correcting Codes,” IACR Cryptology ePrint Archive, Report 2025/2283, 2025.",
+    "doi": null,
+    "catalogId": "CL5114",
+    "checkedUtc": "2026-12-12",
+    "officialSource": "https://eprint.iacr.org/2025/2283",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "Published as an IACR Cryptology ePrint Archive report; no verified paper DOI.",
+    "note": "Public-key distinguisher: Attack II derives the repeated-row distinguisher and reports its concrete parameter scope; this official ePrint has no verified paper DOI. Challenge: Attack-II, the attack of tab 5, compares the bits at two equal rows of the public matrix G, as the worked Python program does."
+  },
+  {
+    "label": "Statistical-test scope",
+    "citation": "L E Bassham III, A L Rukhin, J Soto, J R Nechvatal, M E Smid, E B Barker, S D Leigh, M Levenson, M Vangel, D L Banks, N A Heckert, J F Dray and S Vo, “A statistical test suite for random and pseudorandom number generators for cryptographic applications,” NIST Special Publication 800-22 Revision 1a, 2010.",
+    "doi": "10.6028/NIST.SP.800-22r1a",
+    "catalogId": "REF001",
+    "checkedUtc": "2026-12-12",
+    "note": "Statistical-test scope: Section 2.3 and the abstract frame statistical tests as first-step diagnostics, not proofs of cryptographic pseudorandomness."
+  }
+]

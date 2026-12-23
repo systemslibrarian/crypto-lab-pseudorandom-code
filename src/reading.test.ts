@@ -1,25 +1,58 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { readingEntries, renderReadingSection } from 'crypto-lab-hidden-bit/experiments';
-import { READING_DATA } from './reading';
+import { CARD_NOTES, READING_LIST, withReading } from './reading';
+
+const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+/** The exhibits the notes name, with the element id of each on the page. */
+const EXHIBIT_IDS: Readonly<Record<string, string>> = {
+  'Construction and keys': 'panel-keys',
+  'Public-key distinguisher': 'panel-weak',
+  'Statistical-test scope': 'panel-randomness',
+  Challenge: 'challenge',
+};
 
 describe('Further reading data', () => {
   it('pins the three verified source records', () => {
-    expect(Object.values(READING_DATA.papers).map((paper) => paper.doi ?? paper.url)).toEqual([
+    expect(READING_LIST.map((record) => record.doi ?? record.officialSource)).toEqual([
       '10.1007/978-3-031-68391-6_10',
       'https://eprint.iacr.org/2025/2283',
       '10.6028/NIST.SP.800-22r1a',
     ]);
-    expect(readingEntries(READING_DATA)).toHaveLength(3);
+    expect(READING_LIST).toHaveLength(3);
   });
 
   it('names only real page or Challenge regions', () => {
-    expect(Object.keys(READING_DATA.exhibits)).toEqual(['construction', 'attack', 'randomness', 'challenge']);
+    const named = new Set<string>();
+    for (const record of READING_LIST) {
+      for (const label of record.label.split(', ')) {
+        named.add(label);
+        expect(record.note).toContain(`${label}: `);
+        expect(page).toContain(`id="${EXHIBIT_IDS[label]}"`);
+      }
+    }
+    expect([...named].sort()).toEqual(Object.keys(EXHIBIT_IDS).sort());
+
+    // The Challenge card cites two of the same records, with the sentence that closes each note.
+    const card = withReading('challenge', { construction: '', game: '', budget: '', predict: '' });
+    CARD_NOTES.challenge.forEach(({ paper, why }, index) => {
+      const record = READING_LIST.find((item) => (item.doi ?? item.officialSource) === paper);
+      expect(record?.note.endsWith(`Challenge: ${why}`)).toBe(true);
+      expect(card.notes?.[index]).toBe(`Read: ${record?.citation} ${why}`);
+      expect(card.links?.[index]?.href).toBe(record?.doi ? `https://doi.org/${record.doi}` : record?.officialSource);
+    });
+    expect(card.notes).toHaveLength(2);
   });
 
   it('renders DOI text matching every DOI href and the official ePrint URL', () => {
-    const markup = renderReadingSection(READING_DATA);
-    expect(markup).toContain('>doi:10.1007/978-3-031-68391-6_10</a>');
-    expect(markup).toContain('>doi:10.6028/NIST.SP.800-22r1a</a>');
+    const markup = page.slice(
+      page.indexOf('<!-- BEGIN GENERATED FURTHER READING -->'),
+      page.indexOf('<!-- END GENERATED FURTHER READING -->'),
+    );
+    for (const doi of ['10.1007/978-3-031-68391-6_10', '10.6028/NIST.SP.800-22r1a']) {
+      expect(markup).toContain(`href="https://doi.org/${doi}"`);
+      expect(markup).toContain(`>doi:${doi}</a>`);
+    }
     expect(markup).toContain('href="https://eprint.iacr.org/2025/2283"');
   });
 });
