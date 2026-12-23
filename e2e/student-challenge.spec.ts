@@ -114,12 +114,13 @@ test.describe.serial('shared Python Challenge', () => {
     expect(weakWins).toBeGreaterThanOrEqual(115);
     expect(weakWins).toBeLessThanOrEqual(166);
 
-    // The control: the same program on keys with no repeated row. Mean 100, deviation 7.1.
+    // The control: the same program on keys with no repeated row. Mean 100, deviation 7.1;
+    // the bounds of the first version of this test (3.5 deviations).
     await select(page, 'normal-key');
     await page.locator('#student-code').fill(REPEATED_ROW_SOLUTION);
     const normalWins = await runBatch(page, 200);
-    expect(normalWins).toBeGreaterThanOrEqual(72);
-    expect(normalWins).toBeLessThanOrEqual(128);
+    expect(normalWins).toBeGreaterThanOrEqual(75);
+    expect(normalWins).toBeLessThanOrEqual(125);
   });
 
   test('generic decoding without the repeated row stays at chance on both keys', async ({ page }) => {

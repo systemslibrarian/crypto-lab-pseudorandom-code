@@ -290,13 +290,17 @@ class GameRules(unittest.TestCase):
 
 
 class Results(unittest.TestCase):
-    """Long measurements; each bound is at least 4 standard deviations wide."""
+    """Long measurements on seeded games, so each result is the same on every run.
+
+    The worked program keeps the bounds of the first kit: 4000 games within 0.025 of 0.7025 on
+    the weak key, and 2000 games within 0.035 of 0.5 on the normal key.
+    """
 
     def test_repeated_row_program_reaches_0_7025_on_the_weak_key(self):
-        self.assertLess(abs(rate(repeated_row, "weak-key", 2000, "weak") - 0.7025), 0.045)
+        self.assertLess(abs(rate(repeated_row, "weak-key", 4000, "weak") - 0.7025), 0.025)
 
     def test_same_program_is_at_chance_on_the_normal_key(self):
-        self.assertLess(abs(rate(repeated_row, "normal-key", 1000, "normal") - 0.5), 0.065)
+        self.assertLess(abs(rate(repeated_row, "normal-key", 2000, "normal") - 0.5), 0.035)
 
     def test_program_without_the_idea_is_at_chance(self):
         self.assertLess(abs(rate(NO_IDEA, "weak-key", 1000, "no-idea") - 0.5), 0.065)
