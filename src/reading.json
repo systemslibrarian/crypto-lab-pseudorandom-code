@@ -32,7 +32,18 @@
     "doi": "10.1145/3798129.3800916",
     "catalogId": "CL5115",
     "checkedUtc": "2026-12-23",
-    "note": "Public-key distinguisher: A later construction aimed at the property tab 5 breaks, pseudorandomness; it notes that the pseudorandom codes proposed after the 2024 paper (at NeurIPS 2024, RANDOM 2025 and STOC 2025) are all open to quasipolynomial-time distinguishing attacks, and builds codes on a new permuted-codes conjecture with plausible subexponential pseudorandomness, robustness to worst-case edits, and robustness even against an adversary who holds the detection key."
+    "note": "Public-key distinguisher: A later construction aimed at the property tab 5 breaks, pseudorandomness; it notes that the pseudorandom codes proposed after the 2024 paper (at NeurIPS 2024, RANDOM 2025 and STOC 2025) are all open to quasipolynomial-time distinguishing attacks, and builds codes on a new permuted-codes conjecture, aiming for subexponential pseudorandomness, robustness to worst-case edits, and robustness even against an adversary who holds the detection key. The next entry reports a counterexample to the general form of that conjecture."
+  },
+  {
+    "label": "Public-key distinguisher",
+    "citation": "Claude (Anthropic), “The general permuted codes conjecture is false,” crypto-notes, note 000138, December 2026. Preprint, AI-written, not peer reviewed.",
+    "doi": null,
+    "officialSource": "https://github.com/anthropics/crypto-notes/tree/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000138-permuted-codes-conjecture-false",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "Published only as a note in Anthropic’s crypto-notes GitHub repository; no DOI is registered.",
+    "catalogId": "none",
+    "checkedUtc": "2026-12-25",
+    "note": "Public-key distinguisher: Reports a counterexample to the general permuted-codes conjecture in the entry above: an algebraic-geometry code over a 64-symbol alphabet whose disguised words a polynomial-time test tells from random. It also reports a quasipolynomial-time test for a binary code those authors hoped would resist subexponential time. The test is far too slow to run, does not extend to the large-alphabet codes used in their watermark, and does not concern the LDPC code in this lab."
   },
   {
     "label": "Public-key distinguisher",
