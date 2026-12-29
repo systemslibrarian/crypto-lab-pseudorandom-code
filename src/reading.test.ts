@@ -13,13 +13,16 @@ const EXHIBIT_IDS: Readonly<Record<string, string>> = {
 };
 
 describe('Further reading data', () => {
-  it('pins the three verified source records', () => {
+  it('pins the six verified source records', () => {
     expect(READING_LIST.map((record) => record.doi ?? record.officialSource)).toEqual([
       '10.1007/978-3-031-68391-6_10',
+      '10.1145/3717823.3718309',
       'https://eprint.iacr.org/2025/2283',
+      '10.1145/3798129.3800916',
+      '10.48550/arxiv.2611.39688',
       '10.6028/NIST.SP.800-22r1a',
     ]);
-    expect(READING_LIST).toHaveLength(3);
+    expect(READING_LIST).toHaveLength(6);
   });
 
   it('names only real page or Challenge regions', () => {
@@ -49,7 +52,13 @@ describe('Further reading data', () => {
       page.indexOf('<!-- BEGIN GENERATED FURTHER READING -->'),
       page.indexOf('<!-- END GENERATED FURTHER READING -->'),
     );
-    for (const doi of ['10.1007/978-3-031-68391-6_10', '10.6028/NIST.SP.800-22r1a']) {
+    for (const doi of [
+      '10.1007/978-3-031-68391-6_10',
+      '10.1145/3717823.3718309',
+      '10.1145/3798129.3800916',
+      '10.48550/arxiv.2611.39688',
+      '10.6028/NIST.SP.800-22r1a',
+    ]) {
       expect(markup).toContain(`href="https://doi.org/${doi}"`);
       expect(markup).toContain(`>doi:${doi}</a>`);
     }

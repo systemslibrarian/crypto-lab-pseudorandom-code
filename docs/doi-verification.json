@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-12",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 check already recorded in this repository (docs/accuracy-pass.md). No new lookup was made when this file was written.",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 check already recorded in this repository (docs/accuracy-pass.md). No new lookup was made when this file was written. The records with an OpenAlex metadataSource were added on 23 December 2026 from that OpenAlex record.",
   "records": [
     {
       "doi": "10.1007/978-3-031-68391-6_10",
@@ -16,6 +16,56 @@
       "citation": "Miranda Christ and Sam Gunn, “Pseudorandom Error-Correcting Codes,” Lecture Notes in Computer Science, 2024, pp. 325–347.",
       "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
       "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1145/3717823.3718309",
+      "title": "Ideal Pseudorandom Codes",
+      "authors": [
+        "Omar Alrabiah",
+        "Prabhanjan Ananth",
+        "Miranda Christ",
+        "Yevgeniy Dodis",
+        "Sam Gunn"
+      ],
+      "year": 2025,
+      "pages": "1638-1647",
+      "venue": "Proceedings of the 57th Annual ACM Symposium on Theory of Computing",
+      "catalogId": "CL7628",
+      "citation": "Omar Alrabiah, Prabhanjan Ananth, Miranda Christ, Yevgeniy Dodis and Sam Gunn, “Ideal Pseudorandom Codes,” Proceedings of the 57th Annual ACM Symposium on Theory of Computing, 2025, pp. 1638–1647.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3717823.3718309",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1145/3798129.3800916",
+      "title": "Improved Pseudorandom Codes from Permuted Puzzles",
+      "authors": [
+        "Miranda Christ",
+        "Noah Golowich",
+        "Sam Gunn",
+        "Ankur Moitra",
+        "Daniel Wichs"
+      ],
+      "year": 2026,
+      "pages": "2130-2139",
+      "venue": "Proceedings of the 58th Annual ACM Symposium on Theory of Computing",
+      "catalogId": "CL5115",
+      "citation": "Miranda Christ, Noah Golowich, Sam Gunn, Ankur Moitra and Daniel Wichs, “Improved Pseudorandom Codes from Permuted Puzzles,” Proceedings of the 58th Annual ACM Symposium on Theory of Computing, 2026, pp. 2130–2139.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3798129.3800916",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.48550/arxiv.2611.39688",
+      "title": "Concrete Cryptanalysis of the Permuted Reed–Solomon Pseudorandom Code for LLM Watermarking",
+      "authors": [
+        "Shuiyin Liu",
+        "Amin Sakzad"
+      ],
+      "year": 2026,
+      "venue": "arXiv",
+      "catalogId": "ARX-2611.39688v1",
+      "citation": "Shuiyin Liu and Amin Sakzad, “Concrete Cryptanalysis of the Permuted Reed–Solomon Pseudorandom Code for LLM Watermarking,” arXiv preprint 2611.39688, 2026.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.48550/arxiv.2611.39688",
+      "checkedUtc": "2026-12-23"
     },
     {
       "doi": "10.6028/NIST.SP.800-22r1a",
